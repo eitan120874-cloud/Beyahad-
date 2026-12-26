@@ -563,6 +563,297 @@ const GAMES = {
 let gameViewIdx = {};   // איזה קלף מוצג כרגע בכל משחק
 let tdChoice = null;    // בחירת אמת/חובה זמנית לפני סימון ביצוע
 
+/* ---------- מצב חופשי מטלפון אחד (בלי שרת, בלי הגבלת קלפים) ---------- */
+let gameMode = {};      // לכל משחק: "pair" (שני טלפונים) או "free" (חופשי)
+let freeState = {};     // מצב מקומי בלבד: קלף נוכחי, מונה ביצועים, היסטוריה למניעת חזרות
+
+const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+/* מאגרים מורחבים לאמת/חובה חופשי */
+const FREE_TRUTHS = [
+  "מה הדבר הכי קטן שאני עושה וגורם לך לחייך?",
+  "איזה רגע איתי היית שומר/ת בצנצנת לנצח?",
+  "מה הפחד הכי מצחיק שלך?",
+  "איזה שיר מזכיר לך אותי ולמה?",
+  "מה הדבר שהכי היית רוצה ללמוד ביחד?",
+  "מתי הרגשת הכי קרוב/ה אליי?",
+  "מה המחמאה שהכי היית רוצה לשמוע ממני?",
+  "איזו תכונה שלך היית רוצה שאני אעריך יותר?",
+  "מה הזיכרון הכי מצחיק שלך מהילדות?",
+  "אם היינו זוכים בחופשה חינם מחר, לאן היית לוקח/ת אותי?",
+  "מה הדבר הכי ספונטני שעשית בחיים?",
+  "איזה מאכל שלי הכי היית רוצה שאכין לך שוב?",
+  "מה החלום הכי גדול שלך לעוד חמש שנים?",
+  "איזה הרגל קטן שלי הכי חמוד בעיניך?",
+  "מה הדבר הראשון ששמת לב אליו בי?",
+  "מתי צחקת הכי חזק בגללי?",
+  "איזו מתנה הכי היית רוצה לקבל ממני בלי סיבה?",
+  "מה המקום שהכי היית רוצה שנחזור אליו?",
+  "איזה סוד ילדות עוד לא סיפרת לי?",
+  "מה הדבר שהכי מרגיע אותך כשאתה/את עצוב/ה?"
+];
+const FREE_DARES = [
+  "תעשה/י פרצוף מצחיק ותישאר/י איתו עשר שניות",
+  "תשיר/י שיר ילדים בקול של זמר/ת אופרה",
+  "תרקוד/י ריקוד של 20 שניות בלי מוזיקה",
+  "תגיד/י את האלף־בית מהסוף להתחלה",
+  "תעשה/י חיקוי של חיה שבן/בת הזוג בוחר/ת",
+  "תספר/י בדיחה, ואם לא צחקנו, עוד אחת",
+  "תלך/י כמו דוגמן/ית על מסלול דמיוני",
+  "תדבר/י בלחישה עד הקלף הבא",
+  "תעשה/י עשר קפיצות במקום",
+  "תצייר/י לב באוויר עם האף",
+  "תגיד/י שלושה דברים שאתה/את אוהב/ת בי בלי לעצור",
+  "תשחק/י פנטומימה של מקצוע ואני אנחש",
+  "תחזיק/י כפית על האף עשר שניות",
+  "תעשה/י קול של מגיש/ת חדשות ותדווח/י על היום שלנו",
+  "תרקוד/י טנגו עם כיסא",
+  "תגיד/י משפט שלם בלי האות מ׳",
+  "תעשה/י פרצוף של האימוג׳י שבן/בת הזוג מראה לך",
+  "תשיר/י את שמך כמו ג׳ינגל פרסומת",
+  "תעמוד/י על רגל אחת ותספור/י עד עשרים",
+  "תעשה/י חיקוי שלי כשאני עייף/ה"
+];
+const FREE_SPICY_TRUTHS = [
+  "מה המבט שלי שהכי מדליק אותך?",
+  "איזה מגע קטן שלי הכי עושה לך את זה?",
+  "מה הרגע הכי אינטימי שלנו שחוזר לך לראש?",
+  "איפה הכי היית רוצה לנשק אותי עכשיו?",
+  "מה הדבר הכי נועז שהיית רוצה שננסה ביחד?",
+  "איזה ריח שלי הכי מושך אותך?",
+  "מתי הרגשת הכי נחשק/ת לידי?",
+  "מה המילה או המשפט שהכי מדליק אותך לשמוע ממני?",
+  "איזה לבוש שלי היית רוצה לראות יותר?",
+  "מה הפנטזיה הכי מתוקה שלך על ערב רק שלנו?",
+  "איזה חלק בגוף שלי הכי מושך בעיניך?",
+  "מה הנשיקה הכי טובה שהייתה לנו?",
+  "איך היית רוצה שנתחיל את הערב הבא שלנו?",
+  "מה הדבר הכי רומנטי־נועז שעשיתי לך?",
+  "איזו אווירה הכי מדליקה אותך: אור נרות, מוזיקה או שקט?",
+  "מה היית רוצה שאלחש לך באוזן יותר?"
+];
+const FREE_SPICY_DARES = [
+  "תלחש/י לי באוזן את הדבר הכי מדליק שעובר לך בראש",
+  "נשיקה איטית של עשר שניות",
+  "תעשה/י לי עיסוי צוואר של דקה",
+  "תסתכל/י לי בעיניים שלושים שניות בלי לצחוק",
+  "תחבק/י אותי צמוד ותספור/י עד עשרים",
+  "תצייר/י עם האצבע צורה על הגב שלי ואני אנחש",
+  "תגיד/י לי שלושה דברים שמדליקים אותך בי, לאט",
+  "תאכיל/י אותי ביס אחד ממשהו מתוק",
+  "תרקוד/י איתי צמוד לשיר אחד, גם בלי מוזיקה",
+  "תנשק/י לי את היד כמו בסרט רומנטי",
+  "תשחק/י עם השיער שלי דקה שלמה",
+  "תבחר/י מקום ותן/י לי נשיקה קטנה שם",
+  "תלחש/י את שמי בצורה הכי מפתה שאתה/את יכול/ה",
+  "תעשה/י לי עיסוי ידיים של דקה",
+  "תקרב/י את הפנים שלך לשלי ועצור/י סנטימטר לפני נשיקה",
+  "תגיד/י לי מה היית רוצה שנעשה הערב, בפרטי פרטים"
+];
+
+/* מחולל שילובים: אלפי קלפים חדשים, בלי סוף מעשי */
+const GEN = {
+  moments: ["הרגע הכי מצחיק", "הרגע הכי מרגש", "הרגע הכי מפתיע", "הרגע הכי רומנטי", "הרגע הכי מביך", "הרגע הכי גאה", "הרגע הכי מטורף", "הרגע הכי מתוק"],
+  places: ["בבית", "בחופשה", "בדייט הראשון שלנו", "בטיול", "במסעדה", "בים", "בבית של ההורים", "בדרך לאנשהו", "בסופר", "בקולנוע"],
+  traits: ["החיוך שלי", "הצחוק שלי", "הקול שלי", "המבט שלי", "חוש ההומור שלי", "הסבלנות שלי", "האנרגיה שלי", "הרוגע שלי", "הבישול שלי", "הריקוד שלי"],
+  wishes: ["טיול מסביב לעולם", "בית עם גינה", "ערב בלי טלפונים", "סוף שבוע בצימר", "ארוחת שף בבית", "יום שלם במיטה עם סרטים", "הרפתקה ספונטנית", "מסיבת הפתעה", "לילה מתחת לכוכבים", "בוקר איטי עם קפה"],
+  foods: ["פיצה", "סושי", "המבורגר", "גלידה", "שוקולד", "פסטה", "חומוס", "פנקייקים", "אבטיח קר", "קפה טוב"],
+  animals: ["חתול", "כלב", "פינגווין", "קוף", "אריה", "דוב", "תוכי", "צפרדע", "סוס", "פנדה"],
+  styles: ["בקול של מגיש/ת חדשות", "במבטא צרפתי", "בלחישה דרמטית", "כמו ראפר/ית", "בקול של סבתא", "כמו שדר/ית ספורט", "בשירה", "בהילוך איטי"],
+  songs: ["שיר ילדים", "השיר האהוב עליך", "שיר חתונה", "שיר מהרדיו", "שיר שאתה/את שונא/ת", "שיר באנגלית"],
+  moves: ["ריקוד בטן", "ריקוד רובוט", "טוויסט", "ריקוד חתונה", "בלט", "היפ־הופ", "ריקוד של שנות השמונים"],
+  seconds: ["10 שניות", "20 שניות", "30 שניות", "דקה שלמה"],
+  spicyTouches: ["עיסוי כתפיים", "עיסוי צוואר", "עיסוי ידיים", "ליטוף בשיער", "חיבוק צמוד", "נשיקה על הלחי", "נשיקה על המצח", "ציור עם האצבע על הגב"],
+  spicyWords: ["הדבר הכי מדליק בי", "מה היית רוצה שנעשה הערב", "הפנטזיה הכי מתוקה שלך עלינו", "איפה הכי בא לך שאגע בך", "מה המבט שלי עושה לך"],
+  choiceItems: ["בוקר מוקדם", "לילה ארוך", "ים", "הרים", "עיר גדולה", "כפר שקט", "סרט בבית", "קולנוע", "בישול ביחד", "מסעדה", "טיול רגלי", "נסיעה ארוכה", "קפה", "תה", "מתוק", "מלוח", "קיץ", "חורף", "ריקודים", "שקט", "הרפתקה", "מנוחה", "צחוקים", "שיחה עמוקה", "זריחה", "שקיעה", "כלב", "חתול", "ספר טוב", "סדרה ממכרת"],
+  spicyChoiceItems: ["אור נרות", "מוזיקה רכה", "נשיקה איטית", "חיבוק ארוך", "לחישה באוזן", "מבט עמוק", "עיסוי", "ריקוד צמוד", "ערב בבית", "סוף שבוע בצימר", "בוקר במיטה", "לילה בלי שינה", "מתוק", "יין", "אמבטיה חמה", "מקלחת ביחד"],
+  neverActions: ["נרדמתי באמצע שיחה", "שרתי בקולי קולות במקלחת", "רקדתי לבד בבית", "אכלתי קינוח לפני הארוחה", "שלחתי הודעה לאדם הלא נכון", "בכיתי מסרט", "דיברתי עם חיית מחמד", "שכחתי יום הולדת חשוב", "ניסיתי מתכון והרסתי אותו", "צפיתי בסדרה שלמה ביום", "איחרתי לדייט", "עשיתי כאילו אני בטלפון", "אכלתי חטיף של מישהו אחר", "נשארתי ער/ה כל הלילה", "רקדתי מול המראה", "דיברתי לעצמי בקול רם"],
+  knowTopics: ["המאכל האהוב", "השיר האהוב", "המקום האהוב", "הסרט האהוב", "החלום הכי גדול", "הפחד הכי מצחיק", "ההרגל הכי מוזר", "המתנה הכי טובה", "הזיכרון הכי מתוק", "הדבר שהכי מרגיע", "הצבע האהוב", "החיה האהובה", "העונה האהובה", "המשקה האהוב"],
+  spicyKnowTopics: ["המגע האהוב", "הנשיקה האהובה", "הרגע הכי מדליק ביום", "הלבוש שהכי מדליק", "המילה שהכי עושה את זה", "האווירה הכי רומנטית", "המקום הכי אינטימי", "הפנטזיה הכי מתוקה"],
+  spicyPlaces: ["בבית, רק שנינו", "בצימר", "בערב רומנטי", "מתחת לשמיכה", "באור נרות", "בחופשה", "בסוף שבוע רגוע"],
+  knowContexts: ["", "בבוקר", "בערב", "בחופשה", "ביום גשום", "כשעייפים", "כשחוגגים", "בסוף שבוע", "בבית", "בחוץ", "עם חברים", "ביום חופש"],
+  spicyKnowContexts: ["בערב", "בלילה", "בבוקר", "בחופשה", "כשאנחנו לבד", "אחרי יום ארוך", "בסוף שבוע", "באווירה רומנטית", "בצימר", "מתחת לשמיכה"]
+};
+
+function generatedTruth(spicy) {
+  if (spicy) return pickOne([
+    () => `מה ${pickOne(GEN.traits)} עושה לך כשאנחנו קרובים?`,
+    () => `איזה ${pickOne(GEN.moments)} אינטימי שלנו הכי חוזר לך לראש?`,
+    () => `אם היינו עכשיו ${pickOne(GEN.spicyPlaces)}, מה הכי היית רוצה שיקרה?`,
+    () => `מה הדבר הכי נועז שהיית רוצה לנסות איתי ${pickOne(GEN.spicyPlaces)}?`,
+    () => `איזה ${pickOne(GEN.spicyTouches)} ממני הכי היית רוצה עכשיו?`,
+    () => `מתי ${pickOne(GEN.traits)} הכי הדליק אותך?`
+  ])();
+  return pickOne([
+    () => `מה ${pickOne(GEN.moments)} שהיה לך איתי ${pickOne(GEN.places)}?`,
+    () => `איזה דבר ב${pickOne(GEN.traits)} הכי אהוב עליך?`,
+    () => `אם היית יכול/ה לבחור ${pickOne(GEN.wishes)} אחד לשנינו, מה היית בוחר/ת ולמה?`,
+    () => `מה הזיכרון הכי חזק שלך ממני ${pickOne(GEN.places)}?`,
+    () => `איזה ${pickOne(GEN.foods)} הכי היית רוצה שנאכל ביחד ${pickOne(GEN.places)}?`,
+    () => `מה הדבר הכי מצחיק שעשיתי ${pickOne(GEN.places)}?`,
+    () => `אם הייתי ${pickOne(GEN.animals)} ליום אחד, מה היית עושה איתי?`,
+    () => `מה ${pickOne(GEN.moments)} בחיים שלך, גם בלעדיי?`
+  ])();
+}
+function generatedDare(spicy) {
+  if (spicy) return pickOne([
+    () => `${pickOne(GEN.spicyTouches)} של ${pickOne(GEN.seconds)}, לאט ובשקט`,
+    () => `תלחש/י לי באוזן על ${pickOne(GEN.spicyWords)}`,
+    () => `תסתכל/י לי בעיניים ${pickOne(GEN.seconds)} ואז נשיקה`,
+    () => `תגיד/י לי ${pickOne(GEN.styles)} מה הכי מדליק אותך בי`,
+    () => `חיבוק צמוד ${pickOne(GEN.seconds)}, בלי לדבר`,
+    () => `תבחר/י: ${pickOne(GEN.spicyTouches)} או נשיקה איטית, ותבצע/י`
+  ])();
+  return pickOne([
+    () => `תעשה/י חיקוי של ${pickOne(GEN.animals)} במשך ${pickOne(GEN.seconds)}`,
+    () => `תשיר/י ${pickOne(GEN.songs)} ${pickOne(GEN.styles)}`,
+    () => `תרקוד/י ${pickOne(GEN.moves)} במשך ${pickOne(GEN.seconds)}`,
+    () => `תספר/י על היום שלך ${pickOne(GEN.styles)}`,
+    () => `תגיד/י שלושה דברים טובים על ${pickOne(GEN.traits)} בלי לעצור`,
+    () => `תשחק/י פנטומימה של ${pickOne(GEN.animals)} ואני אנחש`,
+    () => `תדבר/י ${pickOne(GEN.styles)} עד הקלף הבא`,
+    () => `תעשה/י פרצוף של ${pickOne(GEN.animals)} ותישאר/י איתו ${pickOne(GEN.seconds)}`
+  ])();
+}
+
+function freeCardFor(gameKey, kind) {
+  const game = GAMES[gameKey];
+  const spicy = !!game.spicy;
+  if (game.type === "truthdare") {
+    const base = game.deck.map((c) => c[kind]);
+    const extra = spicy
+      ? (kind === "truth" ? FREE_SPICY_TRUTHS : FREE_SPICY_DARES)
+      : (kind === "truth" ? FREE_TRUTHS : FREE_DARES);
+    // חצי מהזמן קלף ממאגר, חצי מהזמן קלף חדש מהמחולל
+    return Math.random() < 0.5
+      ? pickOne(base.concat(extra))
+      : (kind === "truth" ? generatedTruth(spicy) : generatedDare(spicy));
+  }
+  if (game.type === "choice") {
+    if (Math.random() < 0.4) return pickOne(game.deck);
+    const items = spicy ? GEN.spicyChoiceItems : GEN.choiceItems;
+    let a = pickOne(items), b = pickOne(items);
+    while (b === a) b = pickOne(items);
+    return [a, b];
+  }
+  if (game.type === "never") {
+    return Math.random() < 0.4
+      ? pickOne(game.deck)
+      : `אף פעם לא ${pickOne(GEN.neverActions)} ${pickOne(GEN.places)}`;
+  }
+  // knowme
+  if (Math.random() < 0.3) return pickOne(game.deck);
+  const topic = pickOne(spicy ? GEN.spicyKnowTopics : GEN.knowTopics);
+  const ctx = pickOne(spicy ? GEN.spicyKnowContexts : GEN.knowContexts);
+  return `מה ${topic} של בן/בת הזוג${ctx ? " " + ctx : ""}?`;
+}
+
+function drawFreeCard(gameKey, kind) {
+  const st = freeState[gameKey];
+  let card = freeCardFor(gameKey, kind);
+  let text = Array.isArray(card) ? card.join("|") : card;
+  let tries = 0;
+  while (st.recent.includes(text) && tries < 60) {
+    card = freeCardFor(gameKey, kind);
+    text = Array.isArray(card) ? card.join("|") : card;
+    tries++;
+  }
+  st.recent.push(text);
+  if (st.recent.length > 40) st.recent.shift();
+  st.card = card;
+  st.kind = kind || st.kind;
+}
+
+function modeToggleHtml() {
+  const mode = gameMode[currentGame] || "pair";
+  return `<div class="mode-toggle">
+    <button id="mode-pair" class="mode-btn ${mode === "pair" ? "active" : ""}">📱📱 שני טלפונים</button>
+    <button id="mode-free" class="mode-btn ${mode === "free" ? "active" : ""}">🎲 חופשי מטלפון אחד</button>
+  </div>`;
+}
+function bindModeToggle() {
+  const pair = $("mode-pair"), free = $("mode-free");
+  if (pair) pair.onclick = () => { gameMode[currentGame] = "pair"; tdChoice = null; renderGame(); };
+  if (free) free.onclick = () => { gameMode[currentGame] = "free"; renderGame(); };
+}
+
+function renderFreeGame(area, game) {
+  if (!freeState[currentGame]) {
+    freeState[currentGame] = { kind: null, card: null, done: 0, recent: [] };
+  }
+  const st = freeState[currentGame];
+  let body = "";
+
+  if (game.type === "truthdare") {
+    if (!st.kind) {
+      body = `<p class="game-card-text">מה בוחרים?</p>
+        <div class="choice-row">
+          <button class="choice-btn" id="free-truth">🤫 אמת</button>
+          <button class="choice-btn" id="free-dare">🔥 חובה</button>
+        </div>`;
+    } else {
+      if (!st.card) drawFreeCard(currentGame, st.kind);
+      const kindLabel = st.kind === "truth" ? "🤫 אמת" : "🔥 חובה";
+      body = `<div class="free-kind">${kindLabel}</div>
+        <p class="game-card-text">${esc(st.card)}</p>
+        <button id="free-done" class="btn btn-primary">ביצעתי ✓</button>
+        <button id="free-swap" class="btn btn-secondary" style="margin-top:10px">החלף קלף 🔀</button>
+        <div class="choice-row" style="margin-top:10px">
+          <button class="choice-btn free-switch ${st.kind === "truth" ? "picked" : ""}" id="free-to-truth">🤫 אמת</button>
+          <button class="choice-btn free-switch ${st.kind === "dare" ? "picked" : ""}" id="free-to-dare">🔥 חובה</button>
+        </div>`;
+    }
+  } else if (game.type === "choice") {
+    if (!st.card) drawFreeCard(currentGame);
+    body = `<p class="game-card-text">מה מעדיפים?</p>
+      <div class="choice-row">
+        <button class="choice-btn" data-free-choice="1">${esc(st.card[0])}</button>
+        <button class="choice-btn" data-free-choice="1">${esc(st.card[1])}</button>
+      </div>
+      <button id="free-swap" class="btn btn-ghost" style="width:100%;margin-top:10px">החלף קלף 🔀</button>`;
+  } else if (game.type === "never") {
+    if (!st.card) drawFreeCard(currentGame);
+    body = `<p class="game-card-text">${esc(st.card)}</p>
+      <div class="choice-row">
+        <button class="choice-btn" data-free-choice="1">🙋 עשיתי את זה</button>
+        <button class="choice-btn" data-free-choice="1">😇 אף פעם לא</button>
+      </div>
+      <button id="free-swap" class="btn btn-ghost" style="width:100%;margin-top:10px">החלף קלף 🔀</button>`;
+  } else { // knowme
+    if (!st.card) drawFreeCard(currentGame);
+    body = `<p class="game-card-text">${esc(st.card)}</p>
+      <p class="waiting-note" style="text-align:center">כל אחד עונה בקול, ורואים מי צדק 😄</p>
+      <button id="free-done" class="btn btn-primary" style="margin-top:12px">ענינו, הבא ✓</button>
+      <button id="free-swap" class="btn btn-secondary" style="margin-top:10px">החלף קלף 🔀</button>`;
+  }
+
+  area.innerHTML = `<div class="card">
+    ${modeToggleHtml()}
+    <div class="game-progress">${esc(game.title)} · חופשי, בלי הגבלה · בוצעו ${st.done} קלפים</div>
+    ${body}
+  </div>`;
+  bindModeToggle();
+
+  const choose = (kind) => { drawFreeCard(currentGame, kind); renderGame(); };
+  const ft = $("free-truth"), fd = $("free-dare");
+  if (ft) ft.onclick = () => choose("truth");
+  if (fd) fd.onclick = () => choose("dare");
+  const toTruth = $("free-to-truth"), toDare = $("free-to-dare");
+  if (toTruth) toTruth.onclick = () => { if (st.kind !== "truth") choose("truth"); };
+  if (toDare) toDare.onclick = () => { if (st.kind !== "dare") choose("dare"); };
+  const done = $("free-done");
+  if (done) done.onclick = () => {
+    st.done++;
+    drawFreeCard(currentGame, st.kind);
+    renderGame();
+  };
+  const swap = $("free-swap");
+  if (swap) swap.onclick = () => { drawFreeCard(currentGame, st.kind); renderGame(); };
+  area.querySelectorAll("[data-free-choice]").forEach((btn) => {
+    btn.onclick = () => { st.done++; drawFreeCard(currentGame, st.kind); renderGame(); };
+  });
+}
+
 function picksFor(game, idx) {
   const rows = data.picks.filter((p) => p.game === game && p.round_key === String(idx));
   return {
@@ -610,6 +901,7 @@ function renderGame() {
   if (!currentGame) { area.innerHTML = ""; return; }
   const game = GAMES[currentGame];
   if (game.spicy && !spicyUnlocked()) { currentGame = null; area.innerHTML = ""; return; }
+  if ((gameMode[currentGame] || "pair") === "free") { renderFreeGame(area, game); return; }
 
   const total = game.deck.length;
   let idx = gameViewIdx[currentGame];
@@ -695,11 +987,13 @@ function renderGame() {
   }
 
   area.innerHTML = `<div class="card">
+    ${modeToggleHtml()}
     <div class="game-progress">${esc(game.title)} · קלף ${idx + 1} מתוך ${total}</div>
     ${game.type !== "truthdare" || mine ? `<p class="game-card-text">${esc(game.type === "choice" ? "מה מעדיפים?" : card)}</p>` : ""}
     ${body}${footer}
   </div>`;
 
+  bindModeToggle();
   area.querySelectorAll("[data-choice]").forEach((btn) => {
     btn.onclick = () => savePick(currentGame, idx, { choice: btn.dataset.choice });
   });

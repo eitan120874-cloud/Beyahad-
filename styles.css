@@ -197,6 +197,23 @@ textarea { resize: vertical; line-height: 1.5; }
 .game-result { text-align: center; line-height: 1.7; margin-top: 14px; font-size: 16px; }
 .game-result .big { font-size: 20px; font-weight: 800; color: var(--accent-soft); }
 
+.mode-toggle {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  background: var(--bg-soft); border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 6px; margin-bottom: 14px;
+}
+.mode-btn {
+  background: transparent; border: none; border-radius: 10px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 700; color: var(--muted);
+  padding: 10px 6px; transition: background .15s ease, color .15s ease;
+}
+.mode-btn.active { background: #47202f; color: var(--accent-soft); }
+.free-kind {
+  text-align: center; font-size: 15px; font-weight: 800;
+  color: var(--accent-soft); margin-bottom: 4px;
+}
+.free-switch { padding: 12px 10px; font-size: 15px; }
+
 /* ---------- פתקים וציור ---------- */
 .section-title { font-size: 18px; margin: 22px 2px 12px; }
 #draw-canvas {
