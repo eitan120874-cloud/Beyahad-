@@ -1,0 +1,1096 @@
+"use strict";
+/* ============================================================
+   ביחד — אפליקציית זוגות לשני טלפונים
+   אתר סטטי (GitHub Pages) + Supabase כמסד נתונים משותף.
+   ============================================================ */
+
+/* ---------- מאגר שאלות יומיות (מקורי) ---------- */
+const DAILY_QUESTIONS = [
+  "מה הרגע הקטן מהיום שהיית רוצה לשמור לנצח?",
+  "איזה דבר קטן אני עושה שגורם לך להרגיש הכי אהוב/ה?",
+  "אם היינו יכולים לטוס מחר לכל מקום בעולם, לאן היית בוחר/ת?",
+  "מה החלום הכי גדול שלך לשנה הקרובה?",
+  "איזה זיכרון שלנו גורם לך לחייך כל פעם מחדש?",
+  "מה הדבר שהכי מרגיע אותך אחרי יום קשה?",
+  "אם היינו פותחים עסק ביחד, מה הוא היה?",
+  "איזו תכונה שלי היית רוצה לאמץ לעצמך?",
+  "מה השיר שמזכיר לך אותנו?",
+  "איך נראה בעיניך ערב מושלם ביחד?",
+  "מה הדבר הכי מצחיק שקרה לנו?",
+  "איזה מקום בארץ עוד לא היינו בו ובא לך שניסע אליו?",
+  "מה אתה/את הכי מעריך/ה בזוגיות שלנו?",
+  "אם היית יכול/ה לחזור ליום אחד בעבר שלנו, לאיזה יום?",
+  "מה המאכל שהיית רוצה שנלמד להכין ביחד?",
+  "איזה פחד קטן היית רוצה שנתגבר עליו ביחד?",
+  "מה הדבר הראשון ששמת לב אליו בי?",
+  "איך אתה/את מדמיין/ת אותנו בעוד עשר שנים?",
+  "מה המחמאה שהכי היית רוצה לשמוע ממני?",
+  "איזו מסורת קטנה היית רוצה שנתחיל לעשות ביחד?",
+  "מה הדבר שהכי קשה לך להגיד בקול?",
+  "אם היינו דמויות בסרט, איזה סוג סרט זה היה?",
+  "מה הרגע שבו הרגשת הכי קרוב/ה אליי?",
+  "איזו מתנה קטנה ומפתיעה הייתה משמחת אותך עכשיו?",
+  "מה אתה/את לומד/ת על עצמך דרך הזוגיות שלנו?",
+  "איזה הרגל שלי הכי חמוד בעיניך?",
+  "מה היית רוצה שנעשה יותר ביחד?",
+  "אם היה לנו יום חופש פתאומי מחר, מה היינו עושים?",
+  "מה הדבר הכי טוב שקרה לך השבוע?",
+  "איזו שאלה תמיד רצית לשאול אותי ולא העזת?",
+  "מה הבית האידיאלי בעיניך?",
+  "איזה רגע מהילדות שלך היית רוצה שאחווה איתך?",
+  "מה הדבר שגורם לך להרגיש הכי בטוח/ה?",
+  "אם היינו זוכים בסכום גדול, מה הדבר הראשון שהיינו עושים?",
+  "איזו תכונה בעצמך אתה/את הכי גאה בה?",
+  "מה הצחוק הכי גדול שצחקת בגללי?",
+  "איזה ספר, סרט או סדרה היית רוצה שנחווה ביחד?",
+  "מה הדבר הקטן שיכול להפוך לך יום רע ליום טוב?",
+  "איך אתה/את אוהב/ת שמנחמים אותך?",
+  "מה ההישג המשותף שלנו שאתה/את הכי גאה בו?",
+  "אם היינו יכולים לגור שנה במדינה אחרת, איזו?",
+  "מה הדבר שהכי מפתיע אותך בי עד היום?",
+  "איזו מילה מתארת הכי טוב את הזוגיות שלנו?",
+  "מה היית רוצה שאדע עליך ולא סיפרת לי עדיין?",
+  "איזה בוקר מושלם בעיניך?",
+  "מה הדבר הכי רומנטי שמישהו עשה בשבילך?",
+  "אם היית יכול/ה לשנות דבר אחד בעולם, מה זה היה?",
+  "איזו חוויה היית רוצה שנעבור ביחד השנה?",
+  "מה הדבר שמחבר בינינו הכי חזק?",
+  "איך אתה/את רואה את עצמך כהורה בעתיד, אם בכלל?",
+  "מה הזיכרון הכי מוקדם שלך ממני?",
+  "איזה מקום מרגיש לך הכי 'בית'?",
+  "מה הדבר שהיית רוצה שנפסיק לדחות ופשוט נעשה?",
+  "איזו עצה היית נותן/ת לנו של תחילת הקשר?",
+  "מה גורם לך להרגיש הכי מובן/ת על ידי?",
+  "אם היינו יכולים לעצור את הזמן לשעה, מה היינו עושים בה?",
+  "מה החלום הכי מוזר שחלמת לאחרונה?",
+  "איזה דבר קטן בי אתה/את מקווה שלעולם לא ישתנה?",
+  "מה היית רוצה שנחגוג ביחד בקרוב?",
+  "איך נראה בעיניך 'אנחנו' במיטבנו?"
+];
+
+/* ---------- מאגרי משחקים (מקורי) ---------- */
+const THIS_OR_THAT = [
+  ["ים", "הרים"], ["קפה", "תה"], ["סרט בבית", "קולנוע"],
+  ["בוקר מוקדם", "לילה מאוחר"], ["פיצה", "המבורגר"],
+  ["טיול בטבע", "יום בעיר"], ["מתוק", "מלוח"],
+  ["קיץ", "חורף"], ["ספר", "סדרה"], ["כלב", "חתול"],
+  ["חופשה בחו\"ל", "חופשה בארץ"], ["לרקוד", "לשיר"],
+  ["שוקולד", "וניל"], ["אופניים", "הליכה ברגל"],
+  ["מסיבה גדולה", "ערב אינטימי"], ["זריחה", "שקיעה"],
+  ["בישול בבית", "מסעדה"], ["ים תיכון", "כנרת"],
+  ["צילום תמונות", "לחיות את הרגע"], ["הפתעה", "לתכנן מראש"]
+];
+
+const KNOW_ME = [
+  "מה המאכל האהוב עליי?",
+  "מה הדבר הראשון שאני עושה בבוקר?",
+  "איזה סרט אני יכול/ה לראות שוב ושוב?",
+  "מה הפחד הכי גדול שלי?",
+  "איך אני אוהב/ת את הקפה שלי?",
+  "מה החופשה החלומית שלי?",
+  "איזה שיר תמיד מרים לי את מצב הרוח?",
+  "מה הדבר שהכי מעצבן אותי?",
+  "איזו עונה אני הכי אוהב/ת?",
+  "מה המתנה המושלמת בשבילי?",
+  "איזה מקום בארץ הכי אהוב עליי?",
+  "מה ההרגל הכי מוזר שלי?",
+  "איזו חיה הייתי רוצה לגדל?",
+  "מה הדבר הראשון שהייתי קונה אם הייתי זוכה בלוטו?",
+  "איך נראה היום המושלם שלי?"
+];
+
+const NEVER_HAVE_I = [
+  "אף פעם לא נרדמתי באמצע סרט",
+  "אף פעם לא שרתי במקלחת בקול רם",
+  "אף פעם לא אכלתי פיצה לארוחת בוקר",
+  "אף פעם לא שכחתי יום הולדת של מישהו קרוב",
+  "אף פעם לא רקדתי לבד מול המראה",
+  "אף פעם לא ביקשתי סליחה מהחפץ שנתקלתי בו",
+  "אף פעם לא צפיתי בסדרה שלמה ביום אחד",
+  "אף פעם לא שלחתי הודעה לאדם הלא נכון",
+  "אף פעם לא ניסיתי לבשל משהו והרסתי אותו לגמרי",
+  "אף פעם לא בכיתי מסרט",
+  "אף פעם לא דיברתי עם חיית מחמד כאילו היא מבינה הכול",
+  "אף פעם לא איחרתי לדייט",
+  "אף פעם לא אכלתי חטיף שהתכוונתי לחלוק, לבד",
+  "אף פעם לא עשיתי כאילו אני בטלפון כדי להימנע ממישהו",
+  "אף פעם לא נשארתי ער/ה כל הלילה"
+];
+
+const TRUTH_OR_DARE = [
+  { truth: "מה הדבר הכי מביך שקרה לך בדייט?", dare: "תעשה/י חיקוי של בן/בת הזוג למשך דקה" },
+  { truth: "מה המחשבה הראשונה שעברה לך בראש כשראית אותי?", dare: "תשיר/י את הפזמון של השיר האהוב עליך" },
+  { truth: "איזה סוד קטן עוד לא סיפרת לי?", dare: "תעשה/י עיסוי כתפיים של שתי דקות" },
+  { truth: "מה ההרגל שלי שהכי מצחיק אותך?", dare: "תרקוד/י בלי מוזיקה במשך דקה" },
+  { truth: "מתי הרגשת הכי גאה בי?", dare: "תכין/י לבן/בת הזוג משקה בדיוק כמו שהוא/היא אוהב/ת" },
+  { truth: "מה החלום הכי מוזר שחלמת עליי?", dare: "תדבר/י במבטא מצחיק עד סוף המשחק" },
+  { truth: "איזה רגע שלנו היית רוצה לחוות שוב?", dare: "תצייר/י דיוקן של בן/בת הזוג בעיניים עצומות" },
+  { truth: "מה הדבר שהכי היית רוצה שנעשה ביחד ולא עשינו?", dare: "תגיד/י שלוש מחמאות ברצף בלי לצחוק" },
+  { truth: "איזו תכונה שלי הכי מושכת בעיניך?", dare: "תעשה/י עשר שכיבות סמיכה עכשיו" },
+  { truth: "מה הפנטזיה הכי תמימה שלך לחופשה שלנו?", dare: "תחליף/י את תמונת הפרופיל שלך לסלפי מצחיק עד מחר" }
+];
+
+const MOODS = ["😊 שמח/ה", "🥰 מאוהב/ת", "😌 רגוע/ה", "😴 עייף/ה", "🤔 חושב/ת", "😢 עצוב/ה", "🔥 אנרגטי/ת", "🤗 צריך/ה חיבוק"];
+const DRAW_COLORS = ["#c9184a", "#e75480", "#ff8fab", "#4ecdc4", "#4361ee", "#ffb26b", "#2d6a4f", "#222222"];
+
+/* ---------- מצב וכלים ---------- */
+const $ = (id) => document.getElementById(id);
+const cfg = window.BEYAHAD_CONFIG || {};
+const configReady = cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes("YOUR-PROJECT")
+  && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes("YOUR-ANON");
+const sb = configReady ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+
+let me = null;        // { memberId, coupleId, code, name, token }
+let data = null;      // כל נתוני הזוג מהשרת
+let currentGame = null;
+let lastHeartCount = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.add("hidden"), 3200);
+}
+
+/* תאריך היום בישראל (YYYY-MM-DD) */
+function israelToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
+}
+function dayNumber(dateStr) {
+  return Math.floor(Date.parse(dateStr + "T12:00:00Z") / 86400000);
+}
+function dailyIndex(dateStr) {
+  return ((dayNumber(dateStr) % DAILY_QUESTIONS.length) + DAILY_QUESTIONS.length) % DAILY_QUESTIONS.length;
+}
+function fmtDate(dateStr) {
+  const [y, m, d] = dateStr.split("-");
+  return `${d}.${m}.${y}`;
+}
+function fmtTime(iso) {
+  return new Intl.DateTimeFormat("he-IL", {
+    timeZone: "Asia/Jerusalem", day: "2-digit", month: "2-digit",
+    hour: "2-digit", minute: "2-digit"
+  }).format(new Date(iso));
+}
+function randomCode() {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+function randomToken() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(24)))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function saveIdentity() {
+  localStorage.setItem("beyahad-identity", JSON.stringify(me));
+}
+function loadIdentity() {
+  try { return JSON.parse(localStorage.getItem("beyahad-identity")); }
+  catch { return null; }
+}
+
+function partner() {
+  if (!data) return null;
+  return data.members.find((m) => m.id !== me.memberId) || null;
+}
+function myMember() {
+  if (!data) return null;
+  return data.members.find((m) => m.id === me.memberId) || null;
+}
+
+/* ---------- כניסה: יצירת זוג / הצטרפות ---------- */
+function authError(msg) {
+  const el = $("auth-error");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+async function createCouple() {
+  const name = $("auth-name").value.trim();
+  if (!name) return authError("קודם כתבו את השם שלכם למעלה.");
+  $("btn-create").disabled = true;
+  try {
+    let couple = null;
+    for (let attempt = 0; attempt < 5 && !couple; attempt++) {
+      const code = randomCode();
+      const { data: rows, error } = await sb.from("couples")
+        .insert({ code }).select().single();
+      if (!error) couple = rows;
+      else if (error.code !== "23505") throw error; // 23505 = קוד תפוס, מנסים שוב
+    }
+    if (!couple) throw new Error("לא הצלחנו ליצור קוד, נסו שוב.");
+    const token = randomToken();
+    const { data: member, error } = await sb.from("members")
+      .insert({ couple_id: couple.id, name, token }).select().single();
+    if (error) throw error;
+    me = { memberId: member.id, coupleId: couple.id, code: couple.code, name, token };
+    saveIdentity();
+    await enterApp();
+    toast("הזוג נוצר! שלחו את קוד הצימוד לבן/בת הזוג 💌");
+  } catch (e) {
+    authError("משהו השתבש: " + (e.message || e));
+  } finally {
+    $("btn-create").disabled = false;
+  }
+}
+
+async function joinCouple() {
+  const name = $("auth-name").value.trim();
+  const code = $("auth-code").value.trim().toUpperCase();
+  if (!name) return authError("קודם כתבו את השם שלכם למעלה.");
+  if (!code) return authError("הזינו את קוד הצימוד שקיבלתם.");
+  $("btn-join").disabled = true;
+  try {
+    const { data: couple, error } = await sb.from("couples")
+      .select().eq("code", code).maybeSingle();
+    if (error) throw error;
+    if (!couple) return authError("לא נמצא זוג עם הקוד הזה. בדקו את הקוד ונסו שוב.");
+    const { data: members, error: mErr } = await sb.from("members")
+      .select().eq("couple_id", couple.id);
+    if (mErr) throw mErr;
+    if (members.length >= 2) return authError("הזוג הזה כבר מלא (שני בני זוג מחוברים).");
+    const token = randomToken();
+    const { data: member, error: iErr } = await sb.from("members")
+      .insert({ couple_id: couple.id, name, token }).select().single();
+    if (iErr) throw iErr;
+    me = { memberId: member.id, coupleId: couple.id, code: couple.code, name, token };
+    saveIdentity();
+    await enterApp();
+    toast("הצטרפתם! עכשיו אתם מחוברים ❤️");
+  } catch (e) {
+    authError("משהו השתבש: " + (e.message || e));
+  } finally {
+    $("btn-join").disabled = false;
+  }
+}
+
+/* ---------- טעינת נתונים וסנכרון ---------- */
+async function fetchData() {
+  const cid = me.coupleId;
+  const [couple, members, answers, hearts, notes, diary, picks] = await Promise.all([
+    sb.from("couples").select().eq("id", cid).single(),
+    sb.from("members").select().eq("couple_id", cid).order("created_at"),
+    sb.from("daily_answers").select().eq("couple_id", cid).order("day", { ascending: false }).limit(120),
+    sb.from("hearts").select().eq("couple_id", cid).order("created_at", { ascending: false }).limit(200),
+    sb.from("notes").select().eq("couple_id", cid).order("created_at", { ascending: false }).limit(100),
+    sb.from("diary_entries").select().eq("couple_id", cid).order("entry_date", { ascending: false }).order("created_at", { ascending: false }),
+    sb.from("game_picks").select().eq("couple_id", cid)
+  ]);
+  for (const r of [couple, members, answers, hearts, notes, diary, picks]) {
+    if (r.error) throw r.error;
+  }
+  data = {
+    couple: couple.data,
+    members: members.data,
+    answers: answers.data,
+    hearts: hearts.data,
+    notes: notes.data,
+    diary: diary.data,
+    picks: picks.data
+  };
+}
+
+async function refresh() {
+  try {
+    await fetchData();
+    renderAll();
+  } catch (e) {
+    console.warn("refresh failed", e);
+  }
+}
+
+function renderAll() {
+  renderHeader();
+  renderHome();
+  renderNotes();
+  renderDiary();
+  if (currentGame) renderGame();
+  checkNewHearts();
+}
+
+function renderHeader() {
+  const p = partner();
+  $("topbar-names").textContent = p ? `${me.name} ❤️ ${p.name}` : me.name;
+}
+
+function checkNewHearts() {
+  const incoming = data.hearts.filter((h) => h.from_member !== me.memberId).length;
+  if (lastHeartCount !== null && incoming > lastHeartCount) {
+    const p = partner();
+    toast(`${p ? p.name : "בן/בת הזוג"} חשב/ה עליך ❤️`);
+    rainHearts();
+  }
+  lastHeartCount = incoming;
+}
+
+function rainHearts() {
+  const layer = $("hearts-layer");
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("span");
+    s.className = "floating-heart";
+    s.textContent = ["❤️", "💗", "💖", "💕"][i % 4];
+    s.style.right = Math.random() * 95 + "vw";
+    s.style.fontSize = 20 + Math.random() * 26 + "px";
+    s.style.animationDelay = Math.random() * 0.9 + "s";
+    layer.appendChild(s);
+    setTimeout(() => s.remove(), 3800);
+  }
+}
+
+/* ---------- מסך בית ---------- */
+function renderHome() {
+  const p = partner();
+  $("waiting-card").classList.toggle("hidden", !!p);
+  if (!p) $("pair-code").textContent = me.code;
+
+  // מונה ימים
+  const start = data.couple.start_date;
+  if (start) {
+    const days = dayNumber(israelToday()) - dayNumber(start) + 1;
+    $("days-number").textContent = days > 0 ? days.toLocaleString("he-IL") : "—";
+    if (document.activeElement !== $("start-date")) $("start-date").value = start;
+  } else {
+    $("days-number").textContent = "—";
+  }
+
+  renderDaily();
+  renderMoods();
+  renderHeartStatus();
+}
+
+function streakDays() {
+  const byDay = {};
+  for (const a of data.answers) {
+    if ((a.kind || "daily") !== "daily") continue;
+    byDay[a.day] = byDay[a.day] || new Set();
+    byDay[a.day].add(a.member_id);
+  }
+  const both = (d) => byDay[d] && byDay[d].size >= 2;
+  let cursor = dayNumber(israelToday());
+  if (!both(israelToday())) cursor -= 1; // הרצף לא נשבר עד סוף היום
+  let streak = 0;
+  while (true) {
+    const d = new Date(cursor * 86400000).toISOString().slice(0, 10);
+    if (!both(d)) break;
+    streak++;
+    cursor--;
+  }
+  return streak;
+}
+
+function renderDaily() {
+  const today = israelToday();
+  const idx = dailyIndex(today);
+  $("daily-question").textContent = DAILY_QUESTIONS[idx];
+
+  const streak = streakDays();
+  const streakEl = $("streak");
+  streakEl.classList.toggle("hidden", streak === 0);
+  streakEl.textContent = `🔥 רצף של ${streak} ימים`;
+
+  const todays = data.answers.filter((a) => a.day === today && (a.kind || "daily") === "daily");
+  const mine = todays.find((a) => a.member_id === me.memberId);
+  const theirs = todays.find((a) => a.member_id !== me.memberId);
+  const p = partner();
+
+  $("daily-form").classList.toggle("hidden", !!mine);
+  const status = $("daily-status");
+  const reveal = $("daily-reveal");
+
+  if (mine && theirs) {
+    status.classList.add("hidden");
+    reveal.classList.remove("hidden");
+    reveal.innerHTML =
+      `<div class="answer-box"><div class="who">${esc(me.name)} (אני)</div>${esc(mine.answer)}</div>` +
+      `<div class="answer-box"><div class="who">${esc(p ? p.name : "בן/בת הזוג")}</div>${esc(theirs.answer)}</div>`;
+  } else if (mine) {
+    reveal.classList.add("hidden");
+    status.classList.remove("hidden");
+    status.innerHTML = `<p class="waiting-note">התשובה שלך נשמרה 🔒<br>` +
+      (p ? `מחכים ש${esc(p.name)} יענה/תענה, ואז שתי התשובות ייחשפו.` : "כשבן/בת הזוג יצטרפו ויענו, התשובות ייחשפו.") + `</p>`;
+  } else {
+    status.classList.toggle("hidden", !theirs);
+    reveal.classList.add("hidden");
+    if (theirs && p) {
+      status.innerHTML = `<p class="waiting-note">${esc(p.name)} כבר ענה/ענתה היום 👀 עכשיו תורך.</p>`;
+    }
+  }
+}
+
+async function sendDaily() {
+  const answer = $("daily-answer").value.trim();
+  if (!answer) return toast("כתבו תשובה קודם 🙂");
+  $("btn-daily-send").disabled = true;
+  try {
+    const today = israelToday();
+    const { error } = await sb.from("daily_answers").insert({
+      couple_id: me.coupleId, member_id: me.memberId,
+      day: today, question_idx: dailyIndex(today), answer
+    });
+    if (error) throw error;
+    $("daily-answer").value = "";
+    await refresh();
+  } catch (e) {
+    toast("לא הצלחנו לשמור: " + (e.message || e));
+  } finally {
+    $("btn-daily-send").disabled = false;
+  }
+}
+
+function renderMoods() {
+  const mine = myMember();
+  const row = $("mood-row");
+  row.innerHTML = "";
+  for (const mood of MOODS) {
+    const b = document.createElement("button");
+    b.className = "mood-chip" + (mine && mine.mood === mood ? " selected" : "");
+    b.textContent = mood;
+    b.onclick = () => setMood(mood);
+    row.appendChild(b);
+  }
+  const p = partner();
+  const lines = [];
+  if (mine && mine.mood) lines.push(`אני: <b>${esc(mine.mood)}</b>`);
+  if (p) lines.push(p.mood ? `${esc(p.name)}: <b>${esc(p.mood)}</b>` : `${esc(p.name)} עוד לא בחר/ה מצב רוח היום`);
+  $("mood-status").innerHTML = lines.join("<br>");
+}
+
+async function setMood(mood) {
+  const { error } = await sb.from("members").update({ mood }).eq("id", me.memberId);
+  if (error) return toast("לא הצלחנו לשמור: " + error.message);
+  await refresh();
+}
+
+function renderHeartStatus() {
+  const sent = data.hearts.filter((h) => h.from_member === me.memberId);
+  const received = data.hearts.filter((h) => h.from_member !== me.memberId);
+  const p = partner();
+  let txt = `שלחת ${sent.length} לבבות`;
+  if (p) txt += ` · קיבלת ${received.length} מ${p.name}`;
+  if (received.length) txt += `<br>האחרון: ${fmtTime(received[0].created_at)}`;
+  $("heart-status").innerHTML = txt;
+}
+
+async function sendHeart() {
+  rainHearts();
+  const { error } = await sb.from("hearts").insert({
+    couple_id: me.coupleId, from_member: me.memberId
+  });
+  if (error) return toast("לא הצלחנו לשלוח: " + error.message);
+  toast("הלב נשלח ❤️");
+  await refresh();
+}
+
+async function setStartDate() {
+  const value = $("start-date").value;
+  if (!value) return;
+  const { error } = await sb.from("couples")
+    .update({ start_date: value }).eq("id", me.coupleId);
+  if (error) return toast("לא הצלחנו לשמור: " + error.message);
+  await refresh();
+}
+
+/* ---------- חבילת נועז 18+ (מקורי, מרומז ומשחקי) ---------- */
+const SPICY_DAILY = [
+  "מה הדבר הקטן שאני עושה שמדליק אותך הכי מהר?",
+  "איפה הכי היית רוצה שאנשק אותך עכשיו?",
+  "מה הפנטזיה הכי תמימה שלך עלינו שעוד לא מימשנו?",
+  "איזה לבוש שלי הכי מושך בעיניך?",
+  "מה הרגע הכי אינטימי שלנו שאתה/את חוזר/ת אליו בראש?",
+  "איזה סוג מגע אתה/את הכי אוהב/ת לקבל ממני?",
+  "מה היית רוצה שננסה ביחד בפעם הראשונה?",
+  "באיזו שעה ביום אתה/את הכי חושק/ת בי?",
+  "מה המילה או המשפט שהכי עושים לך את זה כשאני אומר/ת אותם?",
+  "איזה מקום בבית היית רוצה שנהפוך ל'שלנו'?",
+  "מה הדבר הכי נועז שעשינו ביחד עד היום?",
+  "איך אתה/את אוהב/ת שאני מתחיל/ה איתך?",
+  "מה היית רוצה שאעשה לך הערב?",
+  "איזה ריח עליי הכי מושך אותך?",
+  "מה הגבול שהיית רוצה שנבדוק ביחד, בהסכמה וברוגע?",
+  "איזו מחמאה אינטימית הכי היית רוצה לשמוע ממני?",
+  "מה הדבר שגורם לך להרגיש הכי נחשק/ת?",
+  "אם היינו יכולים לברוח לסוף שבוע רק שנינו, איך הוא היה נראה?",
+  "מה אתה/את הכי אוהב/ת בגוף שלי?",
+  "איזה משחק מקדים הכי עובד עליך?"
+];
+const SPICY_THIS_OR_THAT = [
+  ["נשיקה איטית", "נשיקה סוערת"], ["אור נרות", "חושך מוחלט"],
+  ["עיסוי ארוך", "מקלחת ביחד"], ["ללחוש באוזן", "לנשק בצוואר"],
+  ["בוקר ביחד במיטה", "לילה שלא נגמר"], ["מוזיקה ברקע", "שקט ורק אנחנו"],
+  ["להוביל", "להיות מובל/ת"], ["חיבוק ארוך", "מגע מפתיע"],
+  ["סוף שבוע בצימר", "ערב בבית רק שנינו"], ["מבט עמוק בעיניים", "חיוך שובב"]
+];
+const SPICY_KNOW_ME = [
+  "מה הנקודה הכי רגישה שלי למגע?",
+  "איך אני הכי אוהב/ת שמתחילים איתי?",
+  "מה הפנטזיה הכי גדולה שלי עלינו?",
+  "איזה לבוש שלך הכי מדליק אותי?",
+  "מה הדבר שהכי גורם לי להרגיש נחשק/ת?",
+  "באיזה זמן ביום אני הכי בעניין?",
+  "מה המילה שהכי עושה לי את זה?",
+  "איזה סוג נשיקה אני הכי אוהב/ת?"
+];
+const SPICY_TRUTH_OR_DARE = [
+  { truth: "מה הדבר הכי נועז שחשבת עליי היום?", dare: "תלחש/י לי באוזן משהו שמדליק אותך" },
+  { truth: "איפה הכי היית רוצה שאגע בך עכשיו?", dare: "תן/י לי עיסוי של שלוש דקות, לאט" },
+  { truth: "מה הפנטזיה שלך עלינו שעוד לא סיפרת?", dare: "נשיקה של 30 שניות, בלי ידיים" },
+  { truth: "מה הלבוש שלי שהכי עושה לך את זה?", dare: "תרקוד/י לי ריקוד קצר ומפתה" },
+  { truth: "מתי בפעם האחרונה חלמת עליי חלום נועז?", dare: "תאכיל/י אותי משהו מתוק, לאט" },
+  { truth: "מה הדבר שהכי היית רוצה שאעשה לך?", dare: "תצייר/י עם האצבע על הגב שלי ואני אנחש מה" },
+  { truth: "איזה רגע אינטימי שלנו אתה/את הכי מתגעגע/ת אליו?", dare: "חיבוק צמוד של דקה שלמה, בלי לדבר" },
+  { truth: "מה הגבול שהיית רוצה לבדוק איתי?", dare: "תגיד/י לי שלושה דברים שמדליקים אותך בי" }
+];
+
+/* ---------- משחקים ---------- */
+const GAMES = {
+  thisorthat: { title: "זה או זה", deck: THIS_OR_THAT, type: "choice" },
+  knowme: { title: "כמה אתה מכיר אותי", deck: KNOW_ME, type: "knowme" },
+  never: { title: "אף פעם לא", deck: NEVER_HAVE_I, type: "never" },
+  truthdare: { title: "אמת או חובה", deck: TRUTH_OR_DARE, type: "truthdare" },
+  thisorthat_spicy: { title: "זה או זה 🔥", deck: SPICY_THIS_OR_THAT, type: "choice", spicy: true },
+  knowme_spicy: { title: "מכיר אותי 🔥", deck: SPICY_KNOW_ME, type: "knowme", spicy: true },
+  truthdare_spicy: { title: "אמת או חובה 🔥", deck: SPICY_TRUTH_OR_DARE, type: "truthdare", spicy: true }
+};
+let gameViewIdx = {};   // איזה קלף מוצג כרגע בכל משחק
+let tdChoice = null;    // בחירת אמת/חובה זמנית לפני סימון ביצוע
+
+function picksFor(game, idx) {
+  const rows = data.picks.filter((p) => p.game === game && p.round_key === String(idx));
+  return {
+    mine: rows.find((p) => p.member_id === me.memberId) || null,
+    theirs: rows.find((p) => p.member_id !== me.memberId) || null
+  };
+}
+function currentRound(game) {
+  const deck = GAMES[game].deck;
+  for (let i = 0; i < deck.length; i++) {
+    const { mine, theirs } = picksFor(game, i);
+    if (!mine || !theirs) return i;
+  }
+  return deck.length; // סיימנו את החבילה
+}
+
+async function savePick(game, idx, pick) {
+  const { error } = await sb.from("game_picks").upsert({
+    couple_id: me.coupleId, member_id: me.memberId,
+    game, round_key: String(idx), pick: JSON.stringify(pick)
+  }, { onConflict: "couple_id,member_id,game,round_key" });
+  if (error) return toast("לא הצלחנו לשמור: " + error.message);
+  await refresh();
+}
+
+function spicyUnlocked() {
+  const mine = myMember();
+  return !!(data && data.couple.spicy_enabled && mine && mine.age_confirmed);
+}
+
+function renderGameMenu() {
+  document.querySelectorAll(".game-tile").forEach((tile) => {
+    const g = tile.dataset.game;
+    tile.classList.toggle("selected", g === currentGame);
+    if (GAMES[g] && GAMES[g].spicy) {
+      tile.classList.toggle("hidden", !spicyUnlocked());
+    }
+  });
+  $("spicy-games-locked").classList.toggle("hidden", spicyUnlocked());
+}
+
+function renderGame() {
+  renderGameMenu();
+  const area = $("game-area");
+  if (!currentGame) { area.innerHTML = ""; return; }
+  const game = GAMES[currentGame];
+  if (game.spicy && !spicyUnlocked()) { currentGame = null; area.innerHTML = ""; return; }
+
+  const total = game.deck.length;
+  let idx = gameViewIdx[currentGame];
+  if (idx === undefined) idx = Math.min(currentRound(currentGame), total - 1);
+  gameViewIdx[currentGame] = idx;
+
+  const p = partner();
+  const partnerName = p ? p.name : "בן/בת הזוג";
+  const { mine, theirs } = picksFor(currentGame, idx);
+  const both = mine && theirs;
+  const card = game.deck[idx];
+
+  let body = "";
+  if (game.type === "choice") {
+    const [a, b] = card;
+    const myPick = mine ? JSON.parse(mine.pick).choice : null;
+    const theirPick = theirs ? JSON.parse(theirs.pick).choice : null;
+    body = `<div class="choice-row">
+      <button class="choice-btn ${myPick === a ? "picked" : ""} ${both && theirPick === a ? "match" : ""}" data-choice="${esc(a)}" ${mine ? "disabled" : ""}>${esc(a)}</button>
+      <button class="choice-btn ${myPick === b ? "picked" : ""} ${both && theirPick === b ? "match" : ""}" data-choice="${esc(b)}" ${mine ? "disabled" : ""}>${esc(b)}</button>
+    </div>`;
+    if (both) {
+      body += `<div class="game-result">${myPick === theirPick
+        ? `<span class="big">אותה בחירה! 🎉</span><br>שניכם בחרתם: ${esc(myPick)}`
+        : `אני בחרתי <b>${esc(myPick)}</b> · ${esc(partnerName)} בחר/ה <b>${esc(theirPick)}</b>`}</div>`;
+    }
+  } else if (game.type === "never") {
+    const myPick = mine ? JSON.parse(mine.pick).choice : null;
+    const theirPick = theirs ? JSON.parse(theirs.pick).choice : null;
+    body = `<div class="choice-row">
+      <button class="choice-btn ${myPick === "done" ? "picked" : ""}" data-choice="done" ${mine ? "disabled" : ""}>🙋 עשיתי את זה</button>
+      <button class="choice-btn ${myPick === "never" ? "picked" : ""}" data-choice="never" ${mine ? "disabled" : ""}>😇 אף פעם לא</button>
+    </div>`;
+    if (both) {
+      const label = (v) => v === "done" ? "עשה/עשתה את זה 🙋" : "אף פעם לא 😇";
+      body += `<div class="game-result">אני: <b>${label(myPick)}</b><br>${esc(partnerName)}: <b>${label(theirPick)}</b></div>`;
+    }
+  } else if (game.type === "knowme") {
+    if (!mine) {
+      body = `<label class="muted">התשובה שלי עליי:</label>
+        <input id="knowme-mine" type="text" maxlength="200" placeholder="התשובה האמיתית שלי">
+        <label class="muted">הניחוש שלי על ${esc(partnerName)}:</label>
+        <input id="knowme-guess" type="text" maxlength="200" placeholder="מה נראה לי ש${esc(partnerName)} יענה/תענה">
+        <button id="knowme-send" class="btn btn-primary">שליחה בסוד</button>`;
+    } else if (both) {
+      const mp = JSON.parse(mine.pick), tp = JSON.parse(theirs.pick);
+      body = `<div class="answer-box"><div class="who">התשובה שלי</div>${esc(mp.mine)}</div>
+        <div class="answer-box"><div class="who">הניחוש של ${esc(partnerName)} עליי</div>${esc(tp.guess)}</div>
+        <div class="answer-box"><div class="who">התשובה של ${esc(partnerName)}</div>${esc(tp.mine)}</div>
+        <div class="answer-box"><div class="who">הניחוש שלי על ${esc(partnerName)}</div>${esc(mp.guess)}</div>`;
+    }
+  } else if (game.type === "truthdare") {
+    if (!mine) {
+      if (!tdChoice) {
+        body = `<div class="choice-row">
+          <button class="choice-btn" id="td-truth">🤫 אמת</button>
+          <button class="choice-btn" id="td-dare">🔥 חובה</button>
+        </div>`;
+      } else {
+        const prompt = tdChoice === "truth" ? card.truth : card.dare;
+        body = `<p class="game-card-text">${esc(prompt)}</p>
+          <button id="td-done" class="btn btn-primary">ביצעתי ✓</button>
+          <button id="td-back" class="btn btn-ghost">חזרה לבחירה</button>`;
+      }
+    } else if (both) {
+      const mp = JSON.parse(mine.pick), tp = JSON.parse(theirs.pick);
+      const label = (v) => v === "truth" ? "אמת 🤫" : "חובה 🔥";
+      body = `<div class="game-result">אני בחרתי <b>${label(mp.choice)}</b> וביצעתי ✓<br>${esc(partnerName)} בחר/ה <b>${label(tp.choice)}</b> וביצע/ה ✓</div>`;
+    }
+  }
+
+  let footer = "";
+  if (mine && !both) {
+    footer = `<p class="waiting-note" style="text-align:center;margin-top:14px">הבחירה שלך נשמרה בסוד 🔒 מחכים ל${esc(partnerName)}...</p>`;
+  }
+  if (both) {
+    footer = idx < total - 1
+      ? `<button id="game-next" class="btn btn-primary" style="margin-top:16px">הקלף הבא ←</button>`
+      : `<p class="game-result"><span class="big">סיימתם את החבילה! 🏆</span></p>`;
+  }
+  if (idx > 0) {
+    footer += `<button id="game-prev" class="btn btn-ghost">→ הקלף הקודם</button>`;
+  }
+
+  area.innerHTML = `<div class="card">
+    <div class="game-progress">${esc(game.title)} · קלף ${idx + 1} מתוך ${total}</div>
+    ${game.type !== "truthdare" || mine ? `<p class="game-card-text">${esc(game.type === "choice" ? "מה מעדיפים?" : card)}</p>` : ""}
+    ${body}${footer}
+  </div>`;
+
+  area.querySelectorAll("[data-choice]").forEach((btn) => {
+    btn.onclick = () => savePick(currentGame, idx, { choice: btn.dataset.choice });
+  });
+  const knowSend = $("knowme-send");
+  if (knowSend) knowSend.onclick = () => {
+    const mineVal = $("knowme-mine").value.trim();
+    const guessVal = $("knowme-guess").value.trim();
+    if (!mineVal || !guessVal) return toast("מלאו את שתי השורות 🙂");
+    savePick(currentGame, idx, { mine: mineVal, guess: guessVal });
+  };
+  const tdTruth = $("td-truth"), tdDare = $("td-dare");
+  if (tdTruth) tdTruth.onclick = () => { tdChoice = "truth"; renderGame(); };
+  if (tdDare) tdDare.onclick = () => { tdChoice = "dare"; renderGame(); };
+  const tdDone = $("td-done");
+  if (tdDone) tdDone.onclick = () => { const c = tdChoice; tdChoice = null; savePick(currentGame, idx, { choice: c }); };
+  const tdBack = $("td-back");
+  if (tdBack) tdBack.onclick = () => { tdChoice = null; renderGame(); };
+  const next = $("game-next");
+  if (next) next.onclick = () => { gameViewIdx[currentGame] = idx + 1; tdChoice = null; renderGame(); };
+  const prev = $("game-prev");
+  if (prev) prev.onclick = () => { gameViewIdx[currentGame] = idx - 1; tdChoice = null; renderGame(); };
+}
+
+/* ---------- פתקים וציורים ---------- */
+function renderNotes() {
+  const list = $("notes-list");
+  if (!data.notes.length) {
+    list.innerHTML = `<p class="empty-note">עוד לא עבר ביניכם כלום כאן.<br>פתק קטן יכול לעשות את היום 💌</p>`;
+    return;
+  }
+  list.innerHTML = data.notes.map((n) => {
+    const author = data.members.find((m) => m.id === n.from_member);
+    const who = n.from_member === me.memberId ? "אני" : (author ? author.name : "בן/בת הזוג");
+    const content = n.kind === "drawing"
+      ? `<img src="${esc(n.body)}" alt="ציור">`
+      : `<p>${esc(n.body)}</p>`;
+    return `<div class="note-item"><div class="meta"><b>${esc(who)}</b> · ${fmtTime(n.created_at)}</div>${content}</div>`;
+  }).join("");
+}
+
+async function sendNote() {
+  const body = $("note-text").value.trim();
+  if (!body) return toast("כתבו משהו בפתק קודם 💌");
+  $("btn-note-send").disabled = true;
+  try {
+    const { error } = await sb.from("notes").insert({
+      couple_id: me.coupleId, from_member: me.memberId, kind: "note", body
+    });
+    if (error) throw error;
+    $("note-text").value = "";
+    toast("הפתק נשלח 💌");
+    await refresh();
+  } catch (e) {
+    toast("לא הצלחנו לשלוח: " + (e.message || e));
+  } finally {
+    $("btn-note-send").disabled = false;
+  }
+}
+
+/* ציור על קנבס */
+let drawColor = DRAW_COLORS[0];
+let drawing = false;
+let lastPoint = null;
+
+function setupDrawing() {
+  const canvas = $("draw-canvas");
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff8f0";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 10;
+
+  const colorsEl = $("draw-colors");
+  colorsEl.innerHTML = "";
+  for (const color of DRAW_COLORS) {
+    const dot = document.createElement("button");
+    dot.className = "color-dot" + (color === drawColor ? " selected" : "");
+    dot.style.background = color;
+    dot.setAttribute("aria-label", "צבע " + color);
+    dot.onclick = () => {
+      drawColor = color;
+      colorsEl.querySelectorAll(".color-dot").forEach((d) => d.classList.remove("selected"));
+      dot.classList.add("selected");
+    };
+    colorsEl.appendChild(dot);
+  }
+
+  function point(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    drawing = true;
+    lastPoint = point(e);
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    const p = point(e);
+    ctx.strokeStyle = drawColor;
+    ctx.beginPath();
+    ctx.moveTo(lastPoint.x, lastPoint.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastPoint = p;
+  });
+  const stop = () => { drawing = false; lastPoint = null; };
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
+
+  $("btn-draw-clear").onclick = () => {
+    ctx.fillStyle = "#fff8f0";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  };
+  $("btn-draw-send").onclick = sendDrawing;
+}
+
+async function sendDrawing() {
+  const canvas = $("draw-canvas");
+  // הקטנה ל-480px כדי שהציור יישמר בקלות במסד הנתונים
+  const small = document.createElement("canvas");
+  small.width = 480; small.height = 480;
+  small.getContext("2d").drawImage(canvas, 0, 0, 480, 480);
+  const body = small.toDataURL("image/png");
+  $("btn-draw-send").disabled = true;
+  try {
+    const { error } = await sb.from("notes").insert({
+      couple_id: me.coupleId, from_member: me.memberId, kind: "drawing", body
+    });
+    if (error) throw error;
+    toast("הציור נשלח 🎨");
+    await refresh();
+  } catch (e) {
+    toast("לא הצלחנו לשלוח: " + (e.message || e));
+  } finally {
+    $("btn-draw-send").disabled = false;
+  }
+}
+
+/* ---------- יומן ---------- */
+function renderDiary() {
+  const list = $("diary-list");
+  if (!data.diary.length) {
+    list.innerHTML = `<p class="empty-note">היומן עוד ריק.<br>הוסיפו את הזיכרון הראשון שלכם 📖</p>`;
+    return;
+  }
+  list.innerHTML = data.diary.map((d) => {
+    const author = data.members.find((m) => m.id === d.member_id);
+    const who = d.member_id === me.memberId ? "אני" : (author ? author.name : "בן/בת הזוג");
+    return `<div class="diary-item">
+      <div class="date">${fmtDate(d.entry_date)}</div>
+      <h3>${esc(d.title)}</h3>
+      ${d.body ? `<p>${esc(d.body)}</p>` : ""}
+      <div class="by">נכתב על ידי ${esc(who)}</div>
+    </div>`;
+  }).join("");
+}
+
+async function addDiary() {
+  const title = $("diary-title").value.trim();
+  const body = $("diary-body").value.trim();
+  const entryDate = $("diary-date").value || israelToday();
+  if (!title) return toast("תנו לזיכרון כותרת 📖");
+  $("btn-diary-add").disabled = true;
+  try {
+    const { error } = await sb.from("diary_entries").insert({
+      couple_id: me.coupleId, member_id: me.memberId,
+      title, body, entry_date: entryDate
+    });
+    if (error) throw error;
+    $("diary-title").value = "";
+    $("diary-body").value = "";
+    toast("הזיכרון נשמר ביומן 📖");
+    await refresh();
+  } catch (e) {
+    toast("לא הצלחנו לשמור: " + (e.message || e));
+  } finally {
+    $("btn-diary-add").disabled = false;
+  }
+}
+
+/* ---------- חבילת נועז: מתג, אישור גיל ושאלה יומית ---------- */
+function renderSpicy() {
+  const enabled = !!(data && data.couple.spicy_enabled);
+  const mine = myMember();
+  const confirmed = !!(mine && mine.age_confirmed);
+  const toggle = $("spicy-toggle");
+  toggle.checked = enabled;
+  $("spicy-status").textContent = !enabled
+    ? "כבוי. תוכן אינטימי לזוג בוגר, רק בהסכמה של שניכם."
+    : confirmed
+      ? "פעיל 🔥 התוכן הנועז פתוח אצלך."
+      : "החבילה הופעלה, אבל התוכן ייפתח אצלך רק אחרי אישור גיל 18+.";
+  $("btn-spicy-confirm").classList.toggle("hidden", !(enabled && !confirmed));
+  $("spicy-daily-card").classList.toggle("hidden", !spicyUnlocked());
+  if (spicyUnlocked()) renderSpicyDaily();
+  renderGameMenu();
+}
+
+function renderSpicyDaily() {
+  const today = israelToday();
+  const idx = ((dayNumber(today) % SPICY_DAILY.length) + SPICY_DAILY.length) % SPICY_DAILY.length;
+  $("spicy-daily-question").textContent = SPICY_DAILY[idx];
+  const todays = data.answers.filter((a) => a.day === today && a.kind === "spicy");
+  const mine = todays.find((a) => a.member_id === me.memberId);
+  const theirs = todays.find((a) => a.member_id !== me.memberId);
+  const p = partner();
+  $("spicy-daily-form").classList.toggle("hidden", !!mine);
+  const status = $("spicy-daily-status");
+  const reveal = $("spicy-daily-reveal");
+  if (mine && theirs) {
+    status.classList.add("hidden");
+    reveal.classList.remove("hidden");
+    reveal.innerHTML =
+      `<div class="answer-box"><div class="who">${esc(me.name)} (אני)</div>${esc(mine.answer)}</div>` +
+      `<div class="answer-box"><div class="who">${esc(p ? p.name : "בן/בת הזוג")}</div>${esc(theirs.answer)}</div>`;
+  } else if (mine) {
+    reveal.classList.add("hidden");
+    status.classList.remove("hidden");
+    status.innerHTML = `<p class="waiting-note">נשמר בסוד 🔒 מחכים ל${esc(p ? p.name : "בן/בת הזוג")}...</p>`;
+  } else {
+    reveal.classList.add("hidden");
+    status.classList.toggle("hidden", !theirs);
+    if (theirs && p) status.innerHTML = `<p class="waiting-note">${esc(p.name)} כבר ענה/ענתה 🔥 עכשיו תורך.</p>`;
+  }
+}
+
+async function sendSpicyDaily() {
+  const answer = $("spicy-daily-answer").value.trim();
+  if (!answer) return toast("כתבו תשובה קודם 🔥");
+  $("btn-spicy-daily-send").disabled = true;
+  try {
+    const today = israelToday();
+    const idx = ((dayNumber(today) % SPICY_DAILY.length) + SPICY_DAILY.length) % SPICY_DAILY.length;
+    const { error } = await sb.from("daily_answers").insert({
+      couple_id: me.coupleId, member_id: me.memberId,
+      day: today, kind: "spicy", question_idx: idx, answer
+    });
+    if (error) throw error;
+    $("spicy-daily-answer").value = "";
+    await refresh();
+  } catch (e) {
+    toast("לא הצלחנו לשמור: " + (e.message || e));
+  } finally {
+    $("btn-spicy-daily-send").disabled = false;
+  }
+}
+
+function openAgeModal() {
+  $("age-modal").classList.remove("hidden");
+  $("age-check").checked = false;
+  $("btn-age-confirm").disabled = true;
+}
+function closeAgeModal() {
+  $("age-modal").classList.add("hidden");
+  renderSpicy();
+}
+
+async function confirmAgeAndEnable() {
+  $("btn-age-confirm").disabled = true;
+  try {
+    const { error: mErr } = await sb.from("members")
+      .update({ age_confirmed: true }).eq("id", me.memberId);
+    if (mErr) throw mErr;
+    const { error: cErr } = await sb.from("couples")
+      .update({ spicy_enabled: true }).eq("id", me.coupleId);
+    if (cErr) throw cErr;
+    closeAgeModal();
+    await refresh();
+    toast("חבילת נועז הופעלה 🔥");
+  } catch (e) {
+    toast("משהו השתבש: " + (e.message || e));
+  }
+}
+
+async function onSpicyToggle() {
+  const wantOn = $("spicy-toggle").checked;
+  if (wantOn) {
+    const mine = myMember();
+    if (mine && mine.age_confirmed) {
+      const { error } = await sb.from("couples")
+        .update({ spicy_enabled: true }).eq("id", me.coupleId);
+      if (error) toast("משהו השתבש: " + error.message);
+      await refresh();
+    } else {
+      openAgeModal();
+    }
+  } else {
+    const { error } = await sb.from("couples")
+      .update({ spicy_enabled: false }).eq("id", me.coupleId);
+    if (error) toast("משהו השתבש: " + error.message);
+    if (currentGame && GAMES[currentGame].spicy) currentGame = null;
+    await refresh();
+    toast("חבילת נועז כובתה");
+  }
+}
+
+/* ---------- אתחול וחיווט ---------- */
+function showScreen(id) {
+  for (const s of ["screen-setup", "screen-auth", "screen-main"]) {
+    $(s).classList.toggle("hidden", s !== id);
+  }
+}
+
+async function enterApp() {
+  showScreen("screen-main");
+  $("diary-date").value = israelToday();
+  await refresh();
+  renderSpicy();
+}
+
+function wireEvents() {
+  $("btn-create").onclick = createCouple;
+  $("btn-join").onclick = joinCouple;
+  $("btn-copy-code").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(me.code);
+      toast("הקוד הועתק 📋");
+    } catch {
+      toast("הקוד שלכם: " + me.code);
+    }
+  };
+  $("btn-daily-send").onclick = sendDaily;
+  $("btn-heart").onclick = sendHeart;
+  $("start-date").onchange = setStartDate;
+  $("btn-note-send").onclick = sendNote;
+  $("btn-diary-add").onclick = addDiary;
+  $("spicy-toggle").onchange = onSpicyToggle;
+  $("btn-spicy-confirm").onclick = openAgeModal;
+  $("btn-spicy-daily-send").onclick = sendSpicyDaily;
+  $("age-check").onchange = () => { $("btn-age-confirm").disabled = !$("age-check").checked; };
+  $("btn-age-confirm").onclick = confirmAgeAndEnable;
+  $("btn-age-cancel").onclick = closeAgeModal;
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      for (const tab of ["home", "games", "notes", "diary"]) {
+        $("tab-" + tab).classList.toggle("hidden", tab !== btn.dataset.tab);
+      }
+      if (btn.dataset.tab === "games") renderGameMenu();
+    };
+  });
+  document.querySelectorAll(".game-tile").forEach((tile) => {
+    tile.onclick = () => {
+      currentGame = tile.dataset.game;
+      tdChoice = null;
+      renderGame();
+    };
+  });
+}
+
+async function init() {
+  wireEvents();
+  setupDrawing();
+  if (!configReady) {
+    showScreen("screen-setup");
+    return;
+  }
+  me = loadIdentity();
+  if (me && me.memberId && me.coupleId) {
+    try {
+      await fetchData();
+      if (myMember()) {
+        showScreen("screen-main");
+        $("diary-date").value = israelToday();
+        renderAll();
+        renderSpicy();
+      } else {
+        me = null;
+        localStorage.removeItem("beyahad-identity");
+        showScreen("screen-auth");
+      }
+    } catch (e) {
+      console.warn("identity check failed", e);
+      showScreen("screen-auth");
+    }
+  } else {
+    showScreen("screen-auth");
+  }
+  // סנכרון: רענון כל 5 שניות כשהאפליקציה פתוחה ומחוברת
+  setInterval(() => {
+    if (me && !$("screen-main").classList.contains("hidden")) {
+      refresh().then(renderSpicy);
+    }
+  }, 5000);
+}
+
+document.addEventListener("DOMContentLoaded", init);

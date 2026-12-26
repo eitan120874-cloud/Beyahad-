@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d0f16">
+<title>ביחד — המקום הפרטי של שניכם</title>
+<meta name="description" content="אפליקציית זוגות: שאלה יומית, משחקים, פתקים, ציורים ויומן זיכרונות, מסונכרנים בין שני טלפונים.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- מסך הגדרה חסרה -->
+  <section id="screen-setup" class="screen hidden">
+    <div class="hero">
+      <div class="hero-heart">❤️</div>
+      <h1>ביחד</h1>
+      <p class="hero-sub">עוד צעד אחד והאתר באוויר.</p>
+    </div>
+    <div class="card">
+      <h2>חסרות הגדרות Supabase</h2>
+      <p>פתחו את הקובץ <code>config.js</code> ומלאו בו את כתובת הפרויקט ואת ה-anon key מ-Supabase. הוראות מלאות צעד-צעד נמצאות בקובץ <code>README.md</code>.</p>
+    </div>
+  </section>
+
+  <!-- מסך כניסה -->
+  <section id="screen-auth" class="screen hidden">
+    <div class="hero">
+      <div class="hero-heart">❤️</div>
+      <h1>ביחד</h1>
+      <p class="hero-sub">המקום הפרטי של שניכם: שאלה יומית, משחקים, פתקים, ציורים ויומן זיכרונות, מסונכרנים בין שני הטלפונים.</p>
+    </div>
+
+    <div class="card">
+      <h2>איך קוראים לך?</h2>
+      <input id="auth-name" type="text" placeholder="השם שלך" maxlength="30" autocomplete="name">
+    </div>
+
+    <div class="card">
+      <h2>זוג חדש</h2>
+      <p class="muted">יוצרים זוג ומקבלים קוד צימוד לשלוח לבן/בת הזוג.</p>
+      <button id="btn-create" class="btn btn-primary">יצירת זוג וקבלת קוד</button>
+    </div>
+
+    <div class="card">
+      <h2>הצטרפות לזוג</h2>
+      <p class="muted">קיבלתם קוד צימוד? הזינו אותו כאן.</p>
+      <input id="auth-code" type="text" placeholder="לדוגמה: AB3K9Q" maxlength="8" autocomplete="off" autocapitalize="characters">
+      <button id="btn-join" class="btn btn-secondary">הצטרפות עם הקוד</button>
+    </div>
+
+    <p id="auth-error" class="error hidden"></p>
+  </section>
+
+  <!-- האפליקציה -->
+  <main id="screen-main" class="screen hidden">
+    <header class="topbar">
+      <div class="topbar-title">❤️ ביחד</div>
+      <div id="topbar-names" class="topbar-names"></div>
+    </header>
+
+    <!-- בית -->
+    <div id="tab-home" class="tab">
+      <div id="waiting-card" class="card hidden">
+        <h2>מחכים לבן/בת הזוג</h2>
+        <p class="muted">שלחו את קוד הצימוד הזה, והוא/היא יצטרפו מהטלפון שלהם:</p>
+        <div class="pair-code" id="pair-code">------</div>
+        <button id="btn-copy-code" class="btn btn-secondary">העתקת הקוד</button>
+      </div>
+
+      <div class="card days-card">
+        <div class="days-number" id="days-number">—</div>
+        <div class="days-label">ימים ביחד</div>
+        <div class="days-edit">
+          <label for="start-date">תאריך ההתחלה שלכם</label>
+          <input id="start-date" type="date">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>השאלה של היום</h2>
+          <span id="streak" class="streak hidden"></span>
+        </div>
+        <p id="daily-question" class="daily-question"></p>
+        <div id="daily-form">
+          <textarea id="daily-answer" rows="3" maxlength="500" placeholder="התשובה שלך... היא תיחשף רק כששניכם תענו"></textarea>
+          <button id="btn-daily-send" class="btn btn-primary">שליחת התשובה</button>
+        </div>
+        <div id="daily-status" class="hidden"></div>
+        <div id="daily-reveal" class="hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>איך מרגישים היום?</h2>
+        <div id="mood-row" class="mood-row"></div>
+        <div id="mood-status" class="mood-status"></div>
+      </div>
+
+      <div class="card heart-card">
+        <button id="btn-heart" class="heart-btn" aria-label="שליחת לב">❤️</button>
+        <p>לחיצה אחת, והצד השני יודע שחשבת עליו.</p>
+        <p id="heart-status" class="muted"></p>
+      </div>
+
+      <div id="spicy-daily-card" class="card hidden">
+        <div class="card-head">
+          <h2>השאלה הנועזת של היום 🔥</h2>
+          <span class="streak">18+</span>
+        </div>
+        <p id="spicy-daily-question" class="daily-question"></p>
+        <div id="spicy-daily-form">
+          <textarea id="spicy-daily-answer" rows="3" maxlength="500" placeholder="התשובה שלך... תיחשף רק כששניכם תענו"></textarea>
+          <button id="btn-spicy-daily-send" class="btn btn-primary">שליחת התשובה</button>
+        </div>
+        <div id="spicy-daily-status" class="hidden"></div>
+        <div id="spicy-daily-reveal" class="hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>חבילת נועז 🔥</h2>
+          <label class="switch">
+            <input type="checkbox" id="spicy-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p id="spicy-status" class="muted">כבוי. תוכן אינטימי לזוג בוגר, רק בהסכמה של שניכם.</p>
+        <button id="btn-spicy-confirm" class="btn btn-secondary hidden">אישור גיל 18+ ופתיחת התוכן</button>
+      </div>
+    </div>
+
+    <!-- משחקים -->
+    <div id="tab-games" class="tab hidden">
+      <div class="game-menu">
+        <button class="game-tile" data-game="thisorthat">🤔<span>זה או זה</span></button>
+        <button class="game-tile" data-game="knowme">🔍<span>כמה אתה מכיר אותי</span></button>
+        <button class="game-tile" data-game="never">🙊<span>אף פעם לא</span></button>
+        <button class="game-tile" data-game="truthdare">🎲<span>אמת או חובה</span></button>
+        <button class="game-tile hidden" data-game="thisorthat_spicy">🔥<span>זה או זה נועז</span></button>
+        <button class="game-tile hidden" data-game="knowme_spicy">🔥<span>מכיר אותי אינטימי</span></button>
+        <button class="game-tile hidden" data-game="truthdare_spicy">🔥<span>אמת או חובה נועז</span></button>
+      </div>
+      <p id="spicy-games-locked" class="muted" style="text-align:center">🔒 משחקי הנועז 18+ נפתחים מהמתג במסך הבית, אחרי אישור גיל.</p>
+      <div id="game-area"></div>
+    </div>
+
+    <!-- פתקים וציורים -->
+    <div id="tab-notes" class="tab hidden">
+      <div class="card">
+        <h2>פתק לבן/בת הזוג</h2>
+        <textarea id="note-text" rows="3" maxlength="500" placeholder="מילה טובה באמצע היום..."></textarea>
+        <button id="btn-note-send" class="btn btn-primary">שליחת הפתק</button>
+      </div>
+
+      <div class="card">
+        <h2>ציור משותף</h2>
+        <canvas id="draw-canvas" width="640" height="640"></canvas>
+        <div class="draw-tools">
+          <div id="draw-colors" class="draw-colors"></div>
+          <button id="btn-draw-clear" class="btn btn-ghost">ניקוי</button>
+        </div>
+        <button id="btn-draw-send" class="btn btn-primary">שליחת הציור</button>
+      </div>
+
+      <h2 class="section-title">מה שעבר ביניכם</h2>
+      <div id="notes-list"></div>
+    </div>
+
+    <!-- יומן -->
+    <div id="tab-diary" class="tab hidden">
+      <div class="card">
+        <h2>זיכרון חדש</h2>
+        <input id="diary-title" type="text" placeholder="כותרת הזיכרון" maxlength="80">
+        <textarea id="diary-body" rows="3" maxlength="1000" placeholder="מה קרה? איך הרגשתם?"></textarea>
+        <input id="diary-date" type="date">
+        <button id="btn-diary-add" class="btn btn-primary">שמירה ביומן</button>
+      </div>
+      <h2 class="section-title">היומן שלכם</h2>
+      <div id="diary-list"></div>
+    </div>
+
+    <nav class="tabbar">
+      <button class="tab-btn active" data-tab="home">🏠<span>בית</span></button>
+      <button class="tab-btn" data-tab="games">🎮<span>משחקים</span></button>
+      <button class="tab-btn" data-tab="notes">💌<span>פתקים</span></button>
+      <button class="tab-btn" data-tab="diary">📖<span>יומן</span></button>
+    </nav>
+  </main>
+
+  <!-- אישור גיל לחבילת נועז -->
+  <div id="age-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="hero-heart" style="width:72px;height:72px;font-size:36px">🔥</div>
+      <h2>חבילת נועז — למבוגרים בלבד</h2>
+      <p class="muted">החבילה כוללת שאלות ומשחקים אינטימיים לזוג בוגר, בהסכמה מלאה של שני בני הזוג. התוכן מרומז ומשחקי, ומיועד לבני 18 ומעלה בלבד.</p>
+      <label class="age-check-row">
+        <input type="checkbox" id="age-check">
+        <span>אני מאשר/ת שאני בן/בת 18 ומעלה, ושהתוכן מקובל עליי ועל בן/בת הזוג שלי</span>
+      </label>
+      <button id="btn-age-confirm" class="btn btn-primary" disabled>אישור והפעלת החבילה</button>
+      <button id="btn-age-cancel" class="btn btn-ghost" style="width:100%">ביטול</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="hearts-layer"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
