@@ -658,6 +658,100 @@ const FREE_HOT_DARES = [
   "תן/י לפרטנר לבחור איך תענג/י אותו/ה, ותבצע/י עד הסוף"
 ];
 
+/* ---------- קיצוני 🔥🔥🔥: רק משימות מיניות, בלי שאלות ---------- */
+const EXTREME_MISSIONS = [
+  "תרד/י לפרטנר שלך במשך דקה שלמה, בלי לעצור",
+  "תוריד/י פריט לבוש אחד לבחירת הפרטנר, לאט",
+  "תרד/י לפרטנר במשך שתי דקות, בלי ידיים",
+  "תענג/י את הפרטנר ביד במשך שלוש דקות, בקצב שהוא/היא מכתיב/ה",
+  "תתפשט/י לגמרי מול הפרטנר, פריט אחרי פריט",
+  "שב/י על הפרטנר בלי בגדים ותרכב/י עליו/ה שתי דקות",
+  "תגרום/י לפרטנר לגמור בפה, בדרך שהוא/היא הכי אוהב/ת",
+  "תגרום/י לפרטנר לגמור ביד, בלי לעצור באמצע",
+  "שים/י יד בין הרגליים של הפרטנר מתחת לבגדים, שלוש דקות",
+  "תרד/י לפרטנר ועצור/י רגע לפני הסוף, שלוש פעמים ברצף",
+  "מקלחת ביחד: ידיים ופה בכל מקום, חמש דקות",
+  "קשור/י את ידי הפרטנר בעדינות ותענג/י אותו/ה שלוש דקות",
+  "כיסוי עיניים לפרטנר, ותענג/י אותו/ה ביד ובפה לסירוגין",
+  "תוריד/י לפרטנר את התחתונים עם הפה",
+  "תענג/י את עצמך מול הפרטנר במשך שתי דקות",
+  "תן/י לפרטנר לבחור: יד, פה או גוף צמוד, ותבצע/י עד הסוף",
+  "תרד/י לפרטנר שלך במשך שלוש דקות, בלי ידיים",
+  "תענג/י את הפרטנר בפה וביד לסירוגין, שלוש דקות",
+  "תוריד/י את כל הבגדים לבחירת הפרטנר",
+  "תוביל/י את הפרטנר לתנוחה שהוא/היא בוחר/ת ותתנועעו ככה שלוש דקות",
+  "עיסוי עם שמן בין הרגליים של הפרטנר, שלוש דקות",
+  "תלקק/י את הפרטנר מהצוואר ומטה, כמה נמוך שתרצה/י",
+  "תשכב/י על הגב ותן/י לפרטנר לעשות בך מה שבא לו/לה, שלוש דקות",
+  "תלחש/י לפרטנר את הדבר הכי גס שעובר לך בראש תוך כדי שאתה/את מענג/ת אותו/ה ביד",
+  "סטריפטיז מלא מול הפרטנר, עד הסוף, בלי למהר",
+  "תרד/י לפרטנר עד שהוא/היא אומר/ת לעצור, ואז עוד חצי דקה",
+  "תענג/י את הפרטנר ביד עד רגע לפני הסוף, עצור/י, וחזור/י על זה שלוש פעמים",
+  "תקרב/י את הפרטנר לקיר, תוריד/י לו/לה את הבגדים ותנשק/י בכל הגוף",
+  "תן/י לפרטנר להכתיב בדיוק איך תענג/י אותו/ה, ותבצע/י בלי לשאול שאלות",
+  "תרד/י לפרטנר במקלחת, שתי דקות",
+  "שב/י על הפנים של הפרטנר ותן/י לו/לה לענג אותך דקה שלמה",
+  "תענג/י את הפרטנר עם הפה והיד ביחד, שתי דקות",
+  "תוריד/י שני פריטי לבוש לבחירת הפרטנר ואז תרד/י לו/לה דקה",
+  "קשור/י את ידי הפרטנר בעדינות, כיסוי עיניים, ותענג/י אותו/ה בפה",
+  "תגרום/י לפרטנר לגמור פעמיים, בדרכים שונות",
+  "תתנועע/י על הפרטנר בלי בגדים עד שהוא/היא מתחנן/ת לעוד",
+  "תרד/י לפרטנר במשך חמש דקות, עם הפסקות התגרות באמצע",
+  "תענג/י את הפרטנר ביד מתחת לשמיכה, שלוש דקות, בלי להסתכל",
+  "תן/י לפרטנר לבחור מקום בבית, ותענג/י אותו/ה שם ביד ובפה",
+  "תוריד/י לפרטנר את כל הבגדים עם הפה והידיים, לאט",
+  "שב/י מול הפרטנר ותענג/י את עצמך עד שהוא/היא לא יכול/ה יותר",
+  "תרד/י לפרטנר ותלחש/י לו/לה דברים גסים בין לבין",
+  "תענג/י את הפרטנר ביד בקצב הכי מהר שהוא/היא מבקש/ת, דקה שלמה",
+  "תוביל/י את הפרטנר למיטה, תוריד/י לו/לה הכל ותענג/י אותו/ה עד הסוף",
+  "חמש דקות של ידיים ופה בכל מקום, בלי דיבורים",
+  "תגרום/י לפרטנר לגמור, ואז מיד תתחיל/י שוב מהתחלה",
+  "תרד/י לפרטנר שתי דקות, ואז תחליפו תפקידים",
+  "תן/י לפרטנר שלוש דקות לעשות בך מה שהוא/היא רוצה, בלי להתנגד"
+];
+const FREE_EXTREME_MISSIONS = [
+  "תרד/י לפרטנר דקה שלמה, בלי ידיים",
+  "תענג/י את הפרטנר ביד שתי דקות, בקצב שהוא/היא בוחר/ת",
+  "תוריד/י פריט לבוש לבחירת הפרטנר ואז תנשק/י אותו/ה בכל הגוף",
+  "תגרום/י לפרטנר לגמור בדרך שהוא/היא הכי אוהב/ת",
+  "שים/י יד בין הרגליים של הפרטנר מתחת לבגדים, שתי דקות",
+  "שב/י על הפרטנר בלי בגדים ותרכב/י עליו/ה דקה",
+  "תרד/י לפרטנר ועצור/י רגע לפני הסוף, פעמיים",
+  "תתפשט/י לגמרי מול הפרטנר, לאט",
+  "מקלחת ביחד: תענג/י את הפרטנר ביד ובפה",
+  "כיסוי עיניים לפרטנר ותענג/י אותו/ה איך שבא לך",
+  "תוריד/י לפרטנר את התחתונים עם הפה",
+  "תענג/י את עצמך מול הפרטנר דקה שלמה",
+  "קשור/י את ידי הפרטנר בעדינות ותענג/י אותו/ה שלוש דקות",
+  "תרד/י לפרטנר שלוש דקות, בלי לעצור",
+  "תענג/י את הפרטנר בפה עד שהוא/היא אומר/ת לעצור",
+  "תן/י לפרטנר לבחור איך תענג/י אותו/ה, ותבצע/י עד הסוף",
+  "עיסוי שמן בין הרגליים, שתי דקות",
+  "תלקק/י את הפרטנר מהצוואר ומטה",
+  "תוביל/י את הפרטנר לתנוחה שבא לך ותתנועעו שתי דקות",
+  "תלחש/י דברים גסים באוזן תוך כדי עינוג ביד",
+  "תרד/י לפרטנר שתי דקות ואז תחליפו",
+  "תגרום/י לפרטנר לגמור ביד, בלי לעצור",
+  "תגרום/י לפרטנר לגמור בפה, בלי לעצור",
+  "תוריד/י את כל הבגדים לבחירת הפרטנר",
+  "שב/י על הפנים של הפרטנר דקה",
+  "תענג/י את הפרטנר ביד ובפה לסירוגין, שלוש דקות",
+  "תשכב/י ותן/י לפרטנר שלוש דקות לעשות בך מה שבא לו/לה",
+  "תרד/י לפרטנר במקלחת, דקה שלמה",
+  "תענג/י את הפרטנר ביד עד רגע לפני הסוף, שלוש פעמים",
+  "חמש דקות ידיים ופה בכל מקום, בלי דיבורים",
+  "תקרב/י את הפרטנר לקיר ותוריד/י לו/לה את הבגדים",
+  "סטריפטיז מלא, עד הסוף",
+  "תרד/י לפרטנר חמש דקות עם התגרות באמצע",
+  "תענג/י את הפרטנר ביד מתחת לשמיכה, שלוש דקות",
+  "תן/י לפרטנר להכתיב את הקצב ותבצע/י",
+  "תגרום/י לפרטנר לגמור פעמיים",
+  "תתנועע/י על הפרטנר בלי בגדים שתי דקות",
+  "קשור/י וכסה עיניים, ותענג/י בפה",
+  "תוריד/י שני פריטים לבחירת הפרטנר ואז תרד/י לו/לה",
+  "תבחר/י מקום בבית ותענג/י שם את הפרטנר עד הסוף"
+];
+
 /* ---------- משחקים ---------- */
 const GAMES = {
   thisorthat: { title: "זה או זה", deck: THIS_OR_THAT, type: "choice" },
@@ -666,7 +760,8 @@ const GAMES = {
   truthdare: { title: "אמת או חובה", deck: TRUTH_OR_DARE, type: "truthdare" },
   thisorthat_hot: { title: "זה או זה 🔥🔥", deck: HOT_THIS_OR_THAT, type: "choice", spicy: true, hot: true, level: 2 },
   knowme_hot: { title: "מכיר אותי 🔥🔥", deck: HOT_KNOW_ME, type: "knowme", spicy: true, hot: true, level: 2 },
-  truthdare_hot: { title: "אמת או חובה 🔥🔥", deck: HOT_TRUTH_OR_DARE, type: "truthdare", spicy: true, hot: true, level: 2 }
+  truthdare_hot: { title: "אמת או חובה 🔥🔥", deck: HOT_TRUTH_OR_DARE, type: "truthdare", spicy: true, hot: true, level: 2 },
+  missions_extreme: { title: "משימות קיצוני 🔥🔥🔥", deck: EXTREME_MISSIONS, type: "missions", spicy: true, hot: true, extreme: true, level: 3 }
 };
 let gameViewIdx = {};   // איזה קלף מוצג כרגע בכל משחק
 let tdChoice = null;    // בחירת אמת/חובה זמנית לפני סימון ביצוע
@@ -746,8 +841,24 @@ const GEN = {
   hotKnowContexts: ["בלילה", "כשאנחנו לבד", "בחופשה", "אחרי ערב רומנטי", "בבוקר במיטה", "בג׳קוזי", "באור נרות"],
   hotDurations: ["דקה שלמה", "שתי דקות", "שלוש דקות", "חמש דקות", "עד שהפרטנר אומר/ת לעצור", "עד שהפרטנר גומר/ת"],
   hotDareActions: ["תרד/י לפרטנר שלך", "תענג/י את הפרטנר ביד", "תענג/י את הפרטנר בפה", "שים/י יד בין הרגליים של הפרטנר מתחת לבגדים", "תלקק/י את הפרטנר מהצוואר ומטה", "שב/י על הפרטנר ותרכב/י עליו/ה לאט", "תנשק/י ותלקק/י את הפרטנר בכל הגוף", "עיסוי עם שמן בין הרגליים של הפרטנר", "תתנועע/י על הפרטנר בלי בגדים", "תענג/י את הפרטנר ביד ובפה לסירוגין", "תגרום/י לפרטנר לגמור ביד", "תגרום/י לפרטנר לגמור בפה", "תרד/י לפרטנר בלי ידיים", "תענג/י את הפרטנר ביד בקצב שהוא/היא מכתיב/ה"],
-  hotStripItems: ["פריט לבוש אחד", "שני פריטי לבוש", "החולצה", "המכנסיים", "התחתונים", "הכל, עד הסוף"]
+  hotStripItems: ["פריט לבוש אחד", "שני פריטי לבוש", "החולצה", "המכנסיים", "התחתונים", "הכל, עד הסוף"],
+  extremeActions: ["תרד/י לפרטנר שלך", "תענג/י את הפרטנר ביד", "תענג/י את הפרטנר בפה", "שים/י יד בין הרגליים של הפרטנר מתחת לבגדים", "שב/י על הפרטנר בלי בגדים ותרכב/י עליו/ה", "תלקק/י את הפרטנר מהצוואר ומטה", "עיסוי עם שמן בין הרגליים של הפרטנר", "תענג/י את הפרטנר ביד ובפה לסירוגין", "תרד/י לפרטנר בלי ידיים", "תענג/י את הפרטנר ביד בקצב שהוא/היא מכתיב/ה", "תתנועע/י על הפרטנר בלי בגדים", "תנשק/י ותלקק/י את הפרטנר בכל הגוף"],
+  extremeDurations: ["דקה שלמה", "שתי דקות", "שלוש דקות", "חמש דקות", "עד שהפרטנר אומר/ת לעצור", "עד שהפרטנר גומר/ת", "עד רגע לפני הסוף, שלוש פעמים"],
+  extremePlaces: ["במיטה", "במקלחת", "על הספה", "מול המראה", "צמוד לקיר", "בחדר חשוך", "מתחת לשמיכה"]
 };
+
+function generatedExtremeMission() {
+  return pickOne([
+    () => `${pickOne(GEN.extremeActions)} במשך ${pickOne(GEN.extremeDurations)}`,
+    () => `${pickOne(GEN.extremeActions)} ${pickOne(GEN.extremePlaces)}, במשך ${pickOne(GEN.extremeDurations)}`,
+    () => `תוריד/י ${pickOne(GEN.hotStripItems)} לבחירת הפרטנר, ואז ${pickOne(GEN.extremeActions)} במשך ${pickOne(GEN.extremeDurations)}`,
+    () => `תן/י לפרטנר לבחור איך תענג/י אותו/ה ${pickOne(GEN.extremePlaces)}, ותבצע/י במשך ${pickOne(GEN.extremeDurations)}`,
+    () => `${pickOne(GEN.extremeActions)} במשך ${pickOne(GEN.extremeDurations)}, ואז תחליפו תפקידים`,
+    () => `תגרום/י לפרטנר לגמור ${pickOne(["ביד", "בפה", "בדרך שהוא/היא הכי אוהב/ת"])} ${pickOne(GEN.extremePlaces)}`,
+    () => `קשור/י את ידי הפרטנר בעדינות ${pickOne(GEN.extremePlaces)} ותענג/י אותו/ה במשך ${pickOne(GEN.extremeDurations)}`,
+    () => `כיסוי עיניים לפרטנר ${pickOne(GEN.extremePlaces)}, ו${pickOne(GEN.extremeActions)} במשך ${pickOne(GEN.extremeDurations)}`
+  ])();
+}
 
 function generatedTruth(level) {
   if (level === 2) return pickOne([
@@ -813,6 +924,11 @@ function generatedDare(level) {
 function freeCardFor(gameKey, kind) {
   const game = GAMES[gameKey];
   const level = game.level || 0;
+  if (game.type === "missions") {
+    return Math.random() < 0.5
+      ? pickOne(game.deck.concat(FREE_EXTREME_MISSIONS))
+      : generatedExtremeMission();
+  }
   if (game.type === "truthdare") {
     const base = game.deck.map((c) => c[kind]);
     const extra = level === 2
@@ -878,7 +994,13 @@ function renderFreeGame(area, game) {
   const st = freeState[currentGame];
   let body = "";
 
-  if (game.type === "truthdare") {
+  if (game.type === "missions") {
+    if (!st.card) drawFreeCard(currentGame);
+    body = `<div class="free-kind">🔥🔥🔥 משימה</div>
+      <p class="game-card-text">${esc(st.card)}</p>
+      <button id="free-done" class="btn btn-primary">ביצעתי ✓</button>
+      <button id="free-swap" class="btn btn-secondary" style="margin-top:10px">החלף משימה 🔀</button>`;
+  } else if (game.type === "truthdare") {
     if (!st.kind) {
       body = `<p class="game-card-text">מה בוחרים?</p>
         <div class="choice-row">
@@ -979,19 +1101,26 @@ function spicyUnlocked() {
 }
 /* נועז מאוד 🔥🔥: רמה נועזת אחת, מתג אחד + אישור גיל, כבוי כברירת מחדל */
 function extraHotUnlocked() { return spicyUnlocked(); }
+/* קיצוני 🔥🔥🔥: מתג נפרד לכל מכשיר, רק משימות מיניות */
+function extremeOn() { return localStorage.getItem("beyahad-extreme") === "1"; }
+function extremeUnlocked() { return spicyUnlocked() && extremeOn(); }
 
 function renderGameMenu() {
   document.querySelectorAll(".game-tile").forEach((tile) => {
     const g = tile.dataset.game;
     tile.classList.toggle("selected", g === currentGame);
-    if (GAMES[g] && GAMES[g].hot) {
+    if (GAMES[g] && GAMES[g].extreme) {
+      tile.classList.toggle("hidden", !extremeUnlocked());
+    } else if (GAMES[g] && GAMES[g].hot) {
       tile.classList.toggle("hidden", !extraHotUnlocked());
     } else if (GAMES[g] && GAMES[g].spicy) {
       tile.classList.toggle("hidden", !spicyUnlocked());
     }
   });
-  $("spicy-games-locked").classList.toggle("hidden", spicyUnlocked());
-  $("spicy-games-locked").textContent = "🔒 משחקי נועז מאוד 🔥🔥 נפתחים מהמתג במסך הבית, אחרי אישור גיל.";
+  $("spicy-games-locked").classList.toggle("hidden", extremeUnlocked());
+  $("spicy-games-locked").textContent = !spicyUnlocked()
+    ? "🔒 משחקי נועז מאוד 🔥🔥 וקיצוני 🔥🔥🔥 נפתחים מהמתגים במסך הבית, אחרי אישור גיל."
+    : "🔒 משימות קיצוני 🔥🔥🔥 נפתחות מהמתג במסך הבית. כל אחד מפעיל אצלו.";
 }
 
 function renderGame() {
@@ -999,6 +1128,7 @@ function renderGame() {
   const area = $("game-area");
   if (!currentGame) { area.innerHTML = ""; return; }
   const game = GAMES[currentGame];
+  if (game.extreme && !extremeUnlocked()) { currentGame = null; area.innerHTML = ""; return; }
   if (game.hot && !extraHotUnlocked()) { currentGame = null; area.innerHTML = ""; return; }
   if (game.spicy && !spicyUnlocked()) { currentGame = null; area.innerHTML = ""; return; }
   if ((gameMode[currentGame] || "pair") === "free") { renderFreeGame(area, game); return; }
@@ -1052,6 +1182,13 @@ function renderGame() {
         <div class="answer-box"><div class="who">הניחוש של ${esc(partnerName)} עליי</div>${esc(tp.guess)}</div>
         <div class="answer-box"><div class="who">התשובה של ${esc(partnerName)}</div>${esc(tp.mine)}</div>
         <div class="answer-box"><div class="who">הניחוש שלי על ${esc(partnerName)}</div>${esc(mp.guess)}</div>`;
+    }
+  } else if (game.type === "missions") {
+    if (!mine) {
+      body = `<button id="ext-done" class="btn btn-primary">ביצעתי ✓</button>
+        <p class="muted" style="text-align:center;margin-top:10px">רק משימות, בלי שאלות. לא מתאים? עוברים הלאה ביחד או משחקים חופשי מטלפון אחד.</p>`;
+    } else if (both) {
+      body = `<div class="game-result">שניכם ביצעתם את המשימה ✓🔥🔥🔥</div>`;
     }
   } else if (game.type === "truthdare") {
     if (!mine) {
@@ -1111,6 +1248,8 @@ function renderGame() {
   if (tdDone) tdDone.onclick = () => { const c = tdChoice; tdChoice = null; savePick(currentGame, idx, { choice: c }); };
   const tdBack = $("td-back");
   if (tdBack) tdBack.onclick = () => { tdChoice = null; renderGame(); };
+  const extDone = $("ext-done");
+  if (extDone) extDone.onclick = () => savePick(currentGame, idx, { choice: "done" });
   const next = $("game-next");
   if (next) next.onclick = () => { gameViewIdx[currentGame] = idx + 1; tdChoice = null; renderGame(); };
   const prev = $("game-prev");
@@ -1292,6 +1431,11 @@ function renderSpicy() {
       ? "פעיל 🔥🔥 התוכן הלוהט פתוח אצלך."
       : "החבילה הופעלה, אבל התוכן ייפתח אצלך רק אחרי אישור גיל 18+.";
   $("btn-spicy-confirm").classList.toggle("hidden", !(enabled && !confirmed));
+  $("extreme-row").classList.toggle("hidden", !spicyUnlocked());
+  $("extreme-toggle").checked = extremeOn();
+  $("extreme-status").textContent = extremeOn()
+    ? "פעיל 🔥🔥🔥 משימות קיצוני פתוחות אצלך. כדי לשחק בשני טלפונים, גם בן/בת הזוג צריך/ה להפעיל אצלו/ה."
+    : "כבוי. רק משימות מיניות, בלי שאלות. כל אחד מפעיל אצלו בטלפון.";
   $("hot-daily-card").classList.toggle("hidden", !spicyUnlocked());
   if (spicyUnlocked()) renderHotDaily();
   renderGameMenu();
@@ -1397,6 +1541,14 @@ function wireEvents() {
   $("btn-note-send").onclick = sendNote;
   $("btn-diary-add").onclick = addDiary;
   $("spicy-toggle").onchange = onSpicyToggle;
+  $("extreme-toggle").onchange = () => {
+    const on = $("extreme-toggle").checked;
+    localStorage.setItem("beyahad-extreme", on ? "1" : "0");
+    if (!on && currentGame && GAMES[currentGame].extreme) currentGame = null;
+    renderSpicy();
+    renderGame();
+    toast(on ? "קיצוני הופעל 🔥🔥🔥" : "קיצוני כובה");
+  };
   $("btn-spicy-confirm").onclick = openAgeModal;
   $("btn-hot-next").onclick = nextHotQuestion;
   $("age-check").onchange = () => { $("btn-age-confirm").disabled = !$("age-check").checked; };

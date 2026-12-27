@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -129,6 +129,16 @@
         </div>
         <p id="spicy-status" class="muted">כבוי. תוכן מיני ישיר לזוג בוגר, רק בהסכמה של שניכם.</p>
         <button id="btn-spicy-confirm" class="btn btn-secondary hidden">אישור גיל 18+ ופתיחת התוכן</button>
+        <div id="extreme-row" class="hidden" style="margin-top:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
+          <div class="card-head">
+            <h2>קיצוני 🔥🔥🔥</h2>
+            <label class="switch">
+              <input type="checkbox" id="extreme-toggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p id="extreme-status" class="muted">כבוי. רק משימות מיניות, בלי שאלות. כל אחד מפעיל אצלו בטלפון.</p>
+        </div>
       </div>
     </div>
 
@@ -142,6 +152,7 @@
         <button class="game-tile hidden" data-game="thisorthat_hot">🔥🔥<span>זה או זה נועז מאוד</span></button>
         <button class="game-tile hidden" data-game="knowme_hot">🔥🔥<span>מכיר אותי לוהט</span></button>
         <button class="game-tile hidden" data-game="truthdare_hot">🔥🔥<span>אמת או חובה לוהט</span></button>
+        <button class="game-tile hidden" data-game="missions_extreme">🔥🔥🔥<span>משימות קיצוני</span></button>
       </div>
       <p id="spicy-games-locked" class="muted" style="text-align:center">🔒 משחקי נועז מאוד 🔥🔥 נפתחים מהמתג במסך הבית, אחרי אישור גיל.</p>
       <div id="game-area"></div>
@@ -210,7 +221,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
