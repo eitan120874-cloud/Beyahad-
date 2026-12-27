@@ -550,15 +550,106 @@ const SPICY_TRUTH_OR_DARE = [
   { truth: "מה הגבול שהיית רוצה לבדוק איתי?", dare: "תגיד/י לי שלושה דברים שמדליקים אותך בי" }
 ];
 
+
+/* ---------- נועז מאוד 🔥🔥 (רמת חום שנייה, לזוג בוגר בהסכמה) ---------- */
+const HOT_DAILY = [
+  "מה הדבר שהכי מדליק אותך בי כשאנחנו לבד בלילה?",
+  "איזו פנטזיה עלינו היית רוצה שנגשים בקרוב?",
+  "איפה בגוף שלי הכי בא לך לנשק אותי לאט־לאט?",
+  "מה הקצב שהכי עושה לך את זה: איטי ומתגרה או סוער?",
+  "איזה משחק תפקידים קטן היית רוצה שננסה?",
+  "מה היית רוצה שאעשה לך כשאתה/את הכי בעניין?",
+  "איזה מגע שלי גורם לך לאבד ריכוז?",
+  "מה הדבר הכי חם שעשינו ביחד שאתה/את רוצה שוב?",
+  "איך אתה/את הכי אוהב/ת שאני מפתה אותך?",
+  "מה היית רוצה ללחוש לי באוזן ברגע הכי אינטימי?",
+  "איזה לבוש (או חוסר לבוש) הכי מדליק אותך לראות עליי?",
+  "מה הגבול החדש שהיית רוצה שנבדוק ביחד, לאט ובהסכמה?",
+  "איזה מקום בבית היית רוצה שננסה בו משהו חדש?",
+  "מה הדבר שאני עושה במיטה שהכי עושה לך את זה?",
+  "איזו נשיקה שלי נשארה לך בגוף הכי הרבה זמן?",
+  "מה היית רוצה שיקרה בינינו הלילה, בלי צנזורה?",
+  "איזה סוג עיסוי היית רוצה ממני, ואיפה בדיוק?",
+  "מה המילה הכי חמה שהיית רוצה לשמוע ממני ברגע הנכון?",
+  "איך נראה בעיניך הערב הכי לוהט שלנו?",
+  "מה הדבר הכי נועז שחלמת עליי?"
+];
+const HOT_THIS_OR_THAT = [
+  ["נשיקות בצוואר", "לחישות באוזן"], ["עיסוי עם שמן", "מקלחת חמה ביחד"],
+  ["להוביל עד הסוף", "להתמסר לגמרי"], ["אור נרות ועיניים עצומות", "מראה מול המיטה"],
+  ["בגדים נופלים לאט", "הפתעה בלי בגדים"], ["מגע מתגרה ואיטי", "תשוקה סוערת"],
+  ["לילה שלם בלי שינה", "בוקר לוהט במיטה"], ["משחק תפקידים", "ספונטני בלי תכנון"],
+  ["נשיקה בכל הגוף", "חיבוק צמוד בלי הפסקה"], ["צימר עם ג׳קוזי", "בית ריק רק שלנו"]
+];
+const HOT_KNOW_ME = [
+  "מה הנקודה בגוף שלי שהכי מדליקה אותי כשנוגעים בה?",
+  "איך אני הכי אוהב/ת שמפתים אותי?",
+  "מה הפנטזיה הכי חמה שלי עלינו?",
+  "איזה קצב הכי עושה לי את זה?",
+  "מה הדבר שאתה/את עושה שהכי מדליק אותי?",
+  "איזה מקום הכי הייתי רוצה שננסה בו משהו חדש?",
+  "מה המילה הכי חמה בעיניי?",
+  "איך אני הכי אוהב/ת שמתחילים איתי בלילה?"
+];
+const HOT_TRUTH_OR_DARE = [
+  { truth: "מה הפנטזיה הכי חמה שלך עליי?", dare: "תנשק/י אותי בצוואר לאט, שלושים שניות" },
+  { truth: "איפה הכי בא לך שאגע בך עכשיו?", dare: "תלחש/י לי באוזן מה היית רוצה שנעשה הלילה" },
+  { truth: "מה הדבר הכי נועז שהיית רוצה שננסה?", dare: "עיסוי גב עם שמן או קרם, שלוש דקות" },
+  { truth: "מתי בפעם האחרונה חשקת בי ממש?", dare: "תקרב/י אותי אליך ותנשק/י אותי כמו בסרט" },
+  { truth: "מה הלבוש שלי שהכי מדליק אותך, ולמה?", dare: "תרקוד/י לי ריקוד מפתה של דקה" },
+  { truth: "איזה מגע שלי הכי עושה לך את זה?", dare: "תצייר/י עם האצבע לאורך הגב שלי, לאט" },
+  { truth: "מה היית רוצה שאעשה לך יותר במיטה?", dare: "תגיד/י לי שלושה דברים חמים שאתה/את רוצה ממני" },
+  { truth: "איזה רגע לוהט שלנו היית חוזר/ת עליו עכשיו?", dare: "חיבוק צמוד ונשיקה ארוכה, בלי ידיים בהתחלה" }
+];
+const FREE_HOT_TRUTHS = [
+  "מה הדבר הכי חם שעובר לך בראש כשאתה/את מסתכל/ת עליי?",
+  "איזו פנטזיה עלינו היית רוצה להגשים השבוע?",
+  "איפה הכי בא לך לנשק אותי עכשיו, ולאט?",
+  "מה המגע שלי שהכי מדליק אותך?",
+  "איזה משחק קטן היית רוצה שנשחק הערב?",
+  "מה היית רוצה שאלחש לך ברגע הכי אינטימי?",
+  "איזה חלק בגוף שלי הכי מושך אותך?",
+  "מה הקצב שהכי עושה לך את זה איתי?",
+  "איזה זיכרון לוהט שלנו חוזר לך הכי הרבה?",
+  "מה היית רוצה שננסה בפעם הראשונה, בהסכמה?",
+  "איך אתה/את הכי אוהב/ת שאני מתחיל/ה איתך?",
+  "מה הדבר הכי נועז שחלמת עליי לאחרונה?",
+  "איזו אווירה הכי מדליקה אותך: נרות, מוזיקה או חושך?",
+  "מה המילה הכי חמה שהיית רוצה לשמוע ממני?",
+  "איזה מקום בבית הכי בא לך שנכבוש ביחד?",
+  "מה היית רוצה שיקרה בינינו הלילה?"
+];
+const FREE_HOT_DARES = [
+  "תנשק/י לי את הצוואר לאט, שלושים שניות",
+  "תלחש/י לי באוזן את הפנטזיה הכי חמה שלך עלינו",
+  "עיסוי כתפיים וגב של שתי דקות, לאט ובכוונה",
+  "תקרב/י את הפנים, עצור/י סנטימטר לפני, ואז נשיקה ארוכה",
+  "תגיד/י לי שלושה דברים שמדליקים אותך בי, בלחישה",
+  "תצייר/י עם האצבע לאורך הזרוע והגב שלי",
+  "תרקוד/י איתי צמוד־צמוד לשיר אחד",
+  "תאכיל/י אותי משהו מתוק, הכי לאט שאפשר",
+  "תשחק/י לי בשיער ותנשק/י אותי במצח, בלחי ובשפתיים",
+  "תבחר/י מקום בגוף שלי ותן/י לו נשיקה קטנה",
+  "תחבק/י אותי מאחור ותלחש/י את שמי",
+  "תסתכל/י לי בעיניים דקה שלמה, ואז נשיקה",
+  "תעשה/י לי עיסוי ידיים ואצבעות של דקה",
+  "תגיד/י לי בדיוק מה היית רוצה שנעשה הערב",
+  "תנשק/י לי את כף היד ואז את שורש כף היד, לאט",
+  "תקרב/י אותי לקיר ותן/י לי נשיקה של סרט"
+];
+
 /* ---------- משחקים ---------- */
 const GAMES = {
   thisorthat: { title: "זה או זה", deck: THIS_OR_THAT, type: "choice" },
   knowme: { title: "כמה אתה מכיר אותי", deck: KNOW_ME, type: "knowme" },
   never: { title: "אף פעם לא", deck: NEVER_HAVE_I, type: "never" },
   truthdare: { title: "אמת או חובה", deck: TRUTH_OR_DARE, type: "truthdare" },
-  thisorthat_spicy: { title: "זה או זה 🔥", deck: SPICY_THIS_OR_THAT, type: "choice", spicy: true },
-  knowme_spicy: { title: "מכיר אותי 🔥", deck: SPICY_KNOW_ME, type: "knowme", spicy: true },
-  truthdare_spicy: { title: "אמת או חובה 🔥", deck: SPICY_TRUTH_OR_DARE, type: "truthdare", spicy: true }
+  thisorthat_spicy: { title: "זה או זה 🔥", deck: SPICY_THIS_OR_THAT, type: "choice", spicy: true, level: 1 },
+  knowme_spicy: { title: "מכיר אותי 🔥", deck: SPICY_KNOW_ME, type: "knowme", spicy: true, level: 1 },
+  truthdare_spicy: { title: "אמת או חובה 🔥", deck: SPICY_TRUTH_OR_DARE, type: "truthdare", spicy: true, level: 1 },
+  thisorthat_hot: { title: "זה או זה 🔥🔥", deck: HOT_THIS_OR_THAT, type: "choice", spicy: true, hot: true, level: 2 },
+  knowme_hot: { title: "מכיר אותי 🔥🔥", deck: HOT_KNOW_ME, type: "knowme", spicy: true, hot: true, level: 2 },
+  truthdare_hot: { title: "אמת או חובה 🔥🔥", deck: HOT_TRUTH_OR_DARE, type: "truthdare", spicy: true, hot: true, level: 2 }
 };
 let gameViewIdx = {};   // איזה קלף מוצג כרגע בכל משחק
 let tdChoice = null;    // בחירת אמת/חובה זמנית לפני סימון ביצוע
@@ -672,11 +763,28 @@ const GEN = {
   spicyKnowTopics: ["המגע האהוב", "הנשיקה האהובה", "הרגע הכי מדליק ביום", "הלבוש שהכי מדליק", "המילה שהכי עושה את זה", "האווירה הכי רומנטית", "המקום הכי אינטימי", "הפנטזיה הכי מתוקה"],
   spicyPlaces: ["בבית, רק שנינו", "בצימר", "בערב רומנטי", "מתחת לשמיכה", "באור נרות", "בחופשה", "בסוף שבוע רגוע"],
   knowContexts: ["", "בבוקר", "בערב", "בחופשה", "ביום גשום", "כשעייפים", "כשחוגגים", "בסוף שבוע", "בבית", "בחוץ", "עם חברים", "ביום חופש"],
-  spicyKnowContexts: ["בערב", "בלילה", "בבוקר", "בחופשה", "כשאנחנו לבד", "אחרי יום ארוך", "בסוף שבוע", "באווירה רומנטית", "בצימר", "מתחת לשמיכה"]
+  spicyKnowContexts: ["בערב", "בלילה", "בבוקר", "בחופשה", "כשאנחנו לבד", "אחרי יום ארוך", "בסוף שבוע", "באווירה רומנטית", "בצימר", "מתחת לשמיכה"],
+  hotTouches: ["נשיקות בצוואר", "עיסוי גב עם שמן", "לחישה באוזן", "נשיקה לאורך הזרוע", "ליטוף איטי בגב", "חיבוק צמוד מאחור", "נשיקה בשורש כף היד", "משחק בשיער עם נשיקה"],
+  hotWords: ["הפנטזיה הכי חמה שלך עלינו", "מה היית רוצה שנעשה הלילה", "איפה הכי בא לך שאגע בך", "מה הכי מדליק אותך בי", "איזה משחק היית רוצה שנשחק"],
+  hotPlaces: ["במיטה, באור נרות", "במקלחת חמה", "בצימר עם ג׳קוזי", "על הספה, בית ריק", "מתחת לשמיכה", "בחופשה, רק שנינו"],
+  hotChoiceItems: ["נשיקות בצוואר", "לחישות באוזן", "עיסוי עם שמן", "מקלחת ביחד", "להוביל", "להתמסר", "איטי ומתגרה", "סוער", "אור נרות", "חושך מוחלט", "משחק תפקידים", "ספונטני", "בוקר לוהט", "לילה בלי שינה", "מראה", "עיניים עצומות"],
+  hotKnowTopics: ["הנקודה הכי מדליקה בגוף", "הפנטזיה הכי חמה", "הקצב הכי נכון", "המגע הכי מדליק", "המילה הכי חמה", "המקום הכי לוהט בבית", "איך הכי אוהב/ת שמפתים אותו/ה", "הלבוש הכי מדליק"],
+  hotKnowContexts: ["בלילה", "כשאנחנו לבד", "בחופשה", "אחרי ערב רומנטי", "בבוקר במיטה", "בצימר", "באור נרות"]
 };
 
-function generatedTruth(spicy) {
-  if (spicy) return pickOne([
+function generatedTruth(level) {
+  if (level === 2) return pickOne([
+    () => `אם היינו עכשיו ${pickOne(GEN.hotPlaces)}, מה הכי היית רוצה שיקרה בינינו?`,
+    () => `מה הדבר הכי חם שהיית רוצה לנסות איתי ${pickOne(GEN.hotPlaces)}?`,
+    () => `איזה ${pickOne(GEN.hotTouches)} ממני הכי היית רוצה עכשיו?`,
+    () => `מה ${pickOne(GEN.traits)} עושה לך כשאנחנו הכי קרובים?`,
+    () => `איזו פנטזיה עלינו חוזרת לך לראש הכי הרבה?`,
+    () => `מה היית רוצה שאלחש לך על ${pickOne(GEN.hotWords)}?`,
+    () => `איזה ${pickOne(GEN.moments)} לוהט שלנו ${pickOne(GEN.hotPlaces)} הכי חוזר לך לראש?`,
+    () => `מה ${pickOne(GEN.traits)} עושה לך ${pickOne(GEN.hotPlaces)}?`,
+    () => `אם היית יכול/ה לבחור ${pickOne(GEN.hotTouches)} אחד עכשיו, מה היית בוחר/ת ולמה?`
+  ])();
+  if (level === 1) return pickOne([
     () => `מה ${pickOne(GEN.traits)} עושה לך כשאנחנו קרובים?`,
     () => `איזה ${pickOne(GEN.moments)} אינטימי שלנו הכי חוזר לך לראש?`,
     () => `אם היינו עכשיו ${pickOne(GEN.spicyPlaces)}, מה הכי היית רוצה שיקרה?`,
@@ -695,8 +803,16 @@ function generatedTruth(spicy) {
     () => `מה ${pickOne(GEN.moments)} בחיים שלך, גם בלעדיי?`
   ])();
 }
-function generatedDare(spicy) {
-  if (spicy) return pickOne([
+function generatedDare(level) {
+  if (level === 2) return pickOne([
+    () => `${pickOne(GEN.hotTouches)} של ${pickOne(GEN.seconds)}, לאט ובכוונה`,
+    () => `תלחש/י לי באוזן על ${pickOne(GEN.hotWords)}`,
+    () => `תסתכל/י לי בעיניים ${pickOne(GEN.seconds)}, ואז נשיקה ארוכה`,
+    () => `תבחר/י: ${pickOne(GEN.hotTouches)} או נשיקה סוערת, ותבצע/י`,
+    () => `חיבוק צמוד ${pickOne(GEN.seconds)} עם לחישה אחת חמה באוזן`,
+    () => `תגיד/י לי ${pickOne(GEN.styles)} מה הכי מדליק אותך בי`
+  ])();
+  if (level === 1) return pickOne([
     () => `${pickOne(GEN.spicyTouches)} של ${pickOne(GEN.seconds)}, לאט ובשקט`,
     () => `תלחש/י לי באוזן על ${pickOne(GEN.spicyWords)}`,
     () => `תסתכל/י לי בעיניים ${pickOne(GEN.seconds)} ואז נשיקה`,
@@ -718,20 +834,22 @@ function generatedDare(spicy) {
 
 function freeCardFor(gameKey, kind) {
   const game = GAMES[gameKey];
-  const spicy = !!game.spicy;
+  const level = game.level || 0;
   if (game.type === "truthdare") {
     const base = game.deck.map((c) => c[kind]);
-    const extra = spicy
-      ? (kind === "truth" ? FREE_SPICY_TRUTHS : FREE_SPICY_DARES)
-      : (kind === "truth" ? FREE_TRUTHS : FREE_DARES);
+    const extra = level === 2
+      ? (kind === "truth" ? FREE_HOT_TRUTHS : FREE_HOT_DARES)
+      : level === 1
+        ? (kind === "truth" ? FREE_SPICY_TRUTHS : FREE_SPICY_DARES)
+        : (kind === "truth" ? FREE_TRUTHS : FREE_DARES);
     // חצי מהזמן קלף ממאגר, חצי מהזמן קלף חדש מהמחולל
     return Math.random() < 0.5
       ? pickOne(base.concat(extra))
-      : (kind === "truth" ? generatedTruth(spicy) : generatedDare(spicy));
+      : (kind === "truth" ? generatedTruth(level) : generatedDare(level));
   }
   if (game.type === "choice") {
     if (Math.random() < 0.4) return pickOne(game.deck);
-    const items = spicy ? GEN.spicyChoiceItems : GEN.choiceItems;
+    const items = level === 2 ? GEN.hotChoiceItems : level === 1 ? GEN.spicyChoiceItems : GEN.choiceItems;
     let a = pickOne(items), b = pickOne(items);
     while (b === a) b = pickOne(items);
     return [a, b];
@@ -743,8 +861,8 @@ function freeCardFor(gameKey, kind) {
   }
   // knowme
   if (Math.random() < 0.3) return pickOne(game.deck);
-  const topic = pickOne(spicy ? GEN.spicyKnowTopics : GEN.knowTopics);
-  const ctx = pickOne(spicy ? GEN.spicyKnowContexts : GEN.knowContexts);
+  const topic = pickOne(level === 2 ? GEN.hotKnowTopics : level === 1 ? GEN.spicyKnowTopics : GEN.knowTopics);
+  const ctx = pickOne(level === 2 ? GEN.hotKnowContexts : level === 1 ? GEN.spicyKnowContexts : GEN.knowContexts);
   return `מה ${topic} של בן/בת הזוג${ctx ? " " + ctx : ""}?`;
 }
 
@@ -883,16 +1001,28 @@ function spicyUnlocked() {
   const mine = myMember();
   return !!(data && data.couple.spicy_enabled && mine && mine.age_confirmed);
 }
+/* נועז מאוד 🔥🔥: רמת חום שנייה, מתג נפרד לכל מכשיר, כבוי כברירת מחדל */
+function extraHotOn() {
+  try { return localStorage.getItem("beyahad-extra-hot") === "1"; } catch { return false; }
+}
+function extraHotUnlocked() {
+  return spicyUnlocked() && extraHotOn();
+}
 
 function renderGameMenu() {
   document.querySelectorAll(".game-tile").forEach((tile) => {
     const g = tile.dataset.game;
     tile.classList.toggle("selected", g === currentGame);
-    if (GAMES[g] && GAMES[g].spicy) {
+    if (GAMES[g] && GAMES[g].hot) {
+      tile.classList.toggle("hidden", !extraHotUnlocked());
+    } else if (GAMES[g] && GAMES[g].spicy) {
       tile.classList.toggle("hidden", !spicyUnlocked());
     }
   });
   $("spicy-games-locked").classList.toggle("hidden", spicyUnlocked());
+  $("spicy-games-locked").textContent = spicyUnlocked() && !extraHotUnlocked()
+    ? "🔒 משחקי נועז מאוד 🔥🔥 נפתחים מהמתג במסך הבית."
+    : "🔒 משחקי הנועז 18+ נפתחים מהמתג במסך הבית, אחרי אישור גיל.";
 }
 
 function renderGame() {
@@ -900,6 +1030,7 @@ function renderGame() {
   const area = $("game-area");
   if (!currentGame) { area.innerHTML = ""; return; }
   const game = GAMES[currentGame];
+  if (game.hot && !extraHotUnlocked()) { currentGame = null; area.innerHTML = ""; return; }
   if (game.spicy && !spicyUnlocked()) { currentGame = null; area.innerHTML = ""; return; }
   if ((gameMode[currentGame] || "pair") === "free") { renderFreeGame(area, game); return; }
 
@@ -1194,6 +1325,16 @@ function renderSpicy() {
   $("btn-spicy-confirm").classList.toggle("hidden", !(enabled && !confirmed));
   $("spicy-daily-card").classList.toggle("hidden", !spicyUnlocked());
   if (spicyUnlocked()) renderSpicyDaily();
+  const hotRow = $("extra-hot-row");
+  if (hotRow) {
+    hotRow.classList.toggle("hidden", !spicyUnlocked());
+    $("extra-hot-toggle").checked = extraHotOn();
+    $("extra-hot-status").textContent = extraHotOn()
+      ? "פעיל 🔥🔥 שאלות ומשחקים חמים יותר פתוחים אצלך. כדי לשחק בשני טלפונים, גם בן/בת הזוג צריך/ה להפעיל אצלו/ה."
+      : "כבוי. רמת חום שנייה: שאלות ומשחקים חמים יותר, רק למי שבוחר/ת.";
+  }
+  $("hot-daily-card").classList.toggle("hidden", !extraHotUnlocked());
+  if (extraHotUnlocked()) renderHotDaily();
   renderGameMenu();
 }
 
@@ -1244,6 +1385,37 @@ async function sendSpicyDaily() {
   } finally {
     $("btn-spicy-daily-send").disabled = false;
   }
+}
+
+
+/* שאלת היום החמה 🔥🔥 + שאלה נוספת בלי הגבלה (לשיחה ביחד, בלי שרת) */
+let hotDailyExtra = null;
+let hotDailyRecent = [];
+function renderHotDaily() {
+  const today = israelToday();
+  const idx = ((dayNumber(today) % HOT_DAILY.length) + HOT_DAILY.length) % HOT_DAILY.length;
+  $("hot-daily-question").textContent = hotDailyExtra || HOT_DAILY[idx];
+}
+function nextHotQuestion() {
+  let q = Math.random() < 0.5 ? pickOne(HOT_DAILY.concat(FREE_HOT_TRUTHS)) : generatedTruth(2);
+  let tries = 0;
+  while (hotDailyRecent.includes(q) && tries < 60) {
+    q = Math.random() < 0.5 ? pickOne(HOT_DAILY.concat(FREE_HOT_TRUTHS)) : generatedTruth(2);
+    tries++;
+  }
+  hotDailyRecent.push(q);
+  if (hotDailyRecent.length > 40) hotDailyRecent.shift();
+  hotDailyExtra = q;
+  renderHotDaily();
+}
+function onExtraHotToggle() {
+  const wantOn = $("extra-hot-toggle").checked;
+  try { localStorage.setItem("beyahad-extra-hot", wantOn ? "1" : "0"); } catch {}
+  if (!wantOn && currentGame && GAMES[currentGame].hot) currentGame = null;
+  if (wantOn) hotDailyExtra = null;
+  renderSpicy();
+  renderGame();
+  toast(wantOn ? "נועז מאוד הופעל 🔥🔥" : "נועז מאוד כובה");
 }
 
 function openAgeModal() {
@@ -1328,6 +1500,8 @@ function wireEvents() {
   $("spicy-toggle").onchange = onSpicyToggle;
   $("btn-spicy-confirm").onclick = openAgeModal;
   $("btn-spicy-daily-send").onclick = sendSpicyDaily;
+  $("extra-hot-toggle").onchange = onExtraHotToggle;
+  $("btn-hot-next").onclick = nextHotQuestion;
   $("age-check").onchange = () => { $("btn-age-confirm").disabled = !$("age-check").checked; };
   $("btn-age-confirm").onclick = confirmAgeAndEnable;
   $("btn-age-cancel").onclick = closeAgeModal;
