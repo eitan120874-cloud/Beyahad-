@@ -307,3 +307,37 @@ textarea { resize: vertical; line-height: 1.5; }
   line-height: 1.55; font-size: 15px; cursor: pointer;
 }
 .age-check-row input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); margin-top: 2px; }
+
+/* ---------- תמונת היום / ספירה לאחור / מרחק ---------- */
+.polaroid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.polaroid {
+  background: #fff8f0; border-radius: 8px; padding: 8px 8px 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.35); text-align: center;
+}
+.polaroid:first-child { transform: rotate(-2deg); }
+.polaroid:last-child { transform: rotate(2deg); }
+.polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block; }
+.polaroid .who { color: #47202f; font-weight: 700; font-size: 14px; margin-top: 8px; }
+.photo-waiting {
+  background: var(--bg-soft); border: 1px dashed var(--card-border);
+  border-radius: 14px; padding: 18px 14px; text-align: center;
+  color: var(--muted); line-height: 1.6; margin-bottom: 14px;
+}
+.countdown-card { text-align: center; }
+.countdown-card h2 { text-align: right; }
+.countdown-title { font-size: 20px; font-weight: 800; color: var(--accent-soft); margin-bottom: 6px; }
+.countdown-big { font-size: 44px; font-weight: 800; line-height: 1.15; }
+.countdown-sub { color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+.distance-big { font-size: 38px; font-weight: 800; text-align: center; color: var(--accent-soft); line-height: 1.2; }
+.distance-dir { text-align: center; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+.distance-dir a { color: var(--accent-soft); }
+.place-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.place-box { background: var(--bg-soft); border-radius: 14px; padding: 14px; line-height: 1.65; font-size: 15px; }
+.place-box .who { color: var(--accent-soft); font-weight: 700; font-size: 14px; }
+.place-box .place-name { font-weight: 800; font-size: 17px; }
+.place-box .place-meta { color: var(--muted); font-size: 13px; }
+.live-loc-row {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+  border-top: 1px solid var(--card-border); padding-top: 14px; margin-bottom: 14px;
+}
+.live-loc-title { font-weight: 800; font-size: 16px; }

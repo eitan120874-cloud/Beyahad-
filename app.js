@@ -363,6 +363,9 @@ function renderHome() {
   }
 
   renderDaily();
+  renderPhotoDay();
+  renderCountdown();
+  renderDistance();
   renderMoods();
   renderHeartStatus();
 }
@@ -497,6 +500,429 @@ async function setStartDate() {
     .update({ start_date: value }).eq("id", me.coupleId);
   if (error) return toast("לא הצלחנו לשמור: " + error.message);
   await refresh();
+}
+
+/* ---------- כרטיסי בית: תמונת היום, ספירה לאחור, מרחק ומיקום חי ----------
+   בלי שינוי סכמה: הכל נשמר ב-game_picks הקיימת.
+   photo-day / round=תאריך ישראל, countdown / round=event, city / round=home. */
+function pickRow(game, round) {
+  const rows = data.picks.filter((p) => p.game === game && p.round_key === String(round));
+  return {
+    mine: rows.find((p) => p.member_id === me.memberId) || null,
+    theirs: rows.find((p) => p.member_id !== me.memberId) || null,
+    rows
+  };
+}
+function parsePick(row) {
+  if (!row) return null;
+  try { return JSON.parse(row.pick); } catch { return row.pick; }
+}
+async function saveHomePick(game, round, obj) {
+  const { error } = await sb.from("game_picks").upsert({
+    couple_id: me.coupleId, member_id: me.memberId,
+    game, round_key: String(round), pick: JSON.stringify(obj)
+  }, { onConflict: "couple_id,member_id,game,round_key" });
+  if (error) { toast("לא הצלחנו לשמור: " + error.message); return false; }
+  return true;
+}
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, rad = (d) => d * Math.PI / 180;
+  const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function bearingDeg(lat1, lon1, lat2, lon2) {
+  const rad = (d) => d * Math.PI / 180;
+  const y = Math.sin(rad(lon2 - lon1)) * Math.cos(rad(lat2));
+  const x = Math.cos(rad(lat1)) * Math.sin(rad(lat2)) -
+    Math.sin(rad(lat1)) * Math.cos(rad(lat2)) * Math.cos(rad(lon2 - lon1));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function compassHe(deg) {
+  return ["צפון", "צפון-מזרח", "מזרח", "דרום-מזרח", "דרום", "דרום-מערב", "מערב", "צפון-מערב"][Math.round(deg / 45) % 8];
+}
+function agoHe(ts) {
+  if (!ts) return "";
+  const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (sec < 45) return "עודכן עכשיו";
+  if (sec < 3600) return `עודכן לפני ${Math.max(1, Math.round(sec / 60))} דק׳`;
+  if (sec < 86400) return `עודכן לפני ${Math.round(sec / 3600)} שעות`;
+  return `עודכן לפני ${Math.round(sec / 86400)} ימים`;
+}
+
+/* --- תמונת היום של שנינו 📸 --- */
+function renderPhotoDay() {
+  const { mine, theirs } = pickRow("photo-day", israelToday());
+  const myImg = mine ? (parsePick(mine) || {}).img : null;
+  const theirImg = theirs ? (parsePick(theirs) || {}).img : null;
+  const p = partner();
+  const area = $("photo-day-area");
+  $("btn-photo-day").textContent = myImg ? "החלפת התמונה שלי 📷" : "העלאת התמונה שלי 📷";
+  if (myImg && theirImg) {
+    area.innerHTML = `<div class="polaroid-row">
+      <div class="polaroid"><img src="${esc(myImg)}" alt=""><div class="who">${esc(me.name)} (אני)</div></div>
+      <div class="polaroid"><img src="${esc(theirImg)}" alt=""><div class="who">${esc(p ? p.name : "בן/בת הזוג")}</div></div>
+    </div>`;
+  } else if (myImg) {
+    area.innerHTML = `<div class="polaroid-row">
+      <div class="polaroid"><img src="${esc(myImg)}" alt=""><div class="who">${esc(me.name)} (אני)</div></div>
+      <div class="photo-waiting">🔒<br>${p ? `מחכים ש${esc(p.name)} יעלה/תעלה את התמונה של היום` : "כשבן/בת הזוג יצטרפו, התמונות ייחשפו יחד"}</div>
+    </div>`;
+  } else if (theirImg && p) {
+    area.innerHTML = `<div class="photo-waiting">👀 ${esc(p.name)} כבר העלה/העלתה את תמונת היום, מחכה לך.<br>התמונה תיחשף כשתעלה/י גם.</div>`;
+  } else {
+    area.innerHTML = `<div class="photo-waiting">עוד לא העליתם תמונה היום.<br>מי ראשון? 📸</div>`;
+  }
+}
+async function onPhotoDayFile(file) {
+  if (!file) return;
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+    if (await saveHomePick("photo-day", israelToday(), { img: dataUrl, ts: Date.now() })) {
+      toast("התמונה נשמרה 📸");
+      await refresh();
+    }
+  } catch {
+    toast("לא הצלחנו לקרוא את התמונה, נסו תמונה אחרת");
+  }
+}
+
+/* --- ספירה לאחור לאירוע ⏳ --- */
+let countdownCelebratedFor = null;
+function countdownEvent() {
+  const { rows } = pickRow("countdown", "event");
+  let best = null;
+  for (const row of rows) {
+    const v = parsePick(row);
+    if (v && typeof v === "object" && (!best || (v.ts || 0) > (best.ts || 0))) best = v;
+  }
+  return best && !best.deleted && best.date ? best : null;
+}
+function countdownParts(targetMs, nowMs) {
+  const diff = targetMs - nowMs;
+  if (diff <= 0) return { done: true, days: 0, hours: 0, minutes: 0 };
+  return {
+    done: false,
+    days: Math.floor(diff / 86400000),
+    hours: Math.floor(diff % 86400000 / 3600000),
+    minutes: Math.floor(diff % 3600000 / 60000)
+  };
+}
+function renderCountdown() {
+  const ev = countdownEvent();
+  const disp = $("countdown-display");
+  $("btn-countdown-clear").classList.toggle("hidden", !ev);
+  if (!ev) {
+    disp.innerHTML = `<p class="muted">אין אירוע עדיין. קבעו משהו שמחכים לו ביחד ❤️</p>`;
+    return;
+  }
+  if (document.activeElement !== $("countdown-title")) $("countdown-title").value = ev.title || "";
+  if (document.activeElement !== $("countdown-date")) $("countdown-date").value = ev.date;
+  const target = new Date(ev.date + "T00:00:00").getTime();
+  const parts = countdownParts(target, Date.now());
+  const title = esc(ev.title || "האירוע שלנו");
+  if (parts.done) {
+    const today = israelToday();
+    disp.innerHTML = `<div class="countdown-title">${title}</div>
+      <div class="countdown-big">${ev.date === today ? "היום זה קורה! 🎉" : "זה כבר קרה 🎉"}</div>
+      <div class="countdown-sub">${fmtDate(ev.date)} · אפשר לקבוע את האירוע הבא למטה</div>`;
+    const key = ev.date + "|" + (ev.title || "");
+    if (ev.date === today && countdownCelebratedFor !== key) {
+      countdownCelebratedFor = key;
+      rainHearts();
+    }
+  } else {
+    const bits = [];
+    if (parts.days) bits.push(`${parts.days} ימים`);
+    if (parts.hours || parts.days) bits.push(`${parts.hours} שעות`);
+    bits.push(`${parts.minutes} דקות`);
+    disp.innerHTML = `<div class="countdown-title">${title}</div>
+      <div class="countdown-big">${parts.days ? parts.days + " ימים" : bits.join(" ו")}</div>
+      <div class="countdown-sub">נותרו ${bits.join(", ")} · ${fmtDate(ev.date)}</div>`;
+  }
+}
+async function saveCountdown() {
+  const title = $("countdown-title").value.trim();
+  const date = $("countdown-date").value;
+  if (!title) return toast("כתבו למה סופרים 🙂");
+  if (!date) return toast("בחרו תאריך לאירוע 📅");
+  if (await saveHomePick("countdown", "event", { title, date, ts: Date.now() })) {
+    countdownCelebratedFor = null;
+    toast("האירוע נשמר ⏳");
+    await refresh();
+  }
+}
+async function clearCountdown() {
+  if (await saveHomePick("countdown", "event", { deleted: true, ts: Date.now() })) {
+    $("countdown-title").value = "";
+    $("countdown-date").value = "";
+    await refresh();
+  }
+}
+
+/* --- מרחק, שעה, מזג אוויר ומיקום חי 🌍📍 --- */
+const weatherCache = {}; // "lat,lon" מעוגל -> { ts, text, tz }
+function weatherHe(code) {
+  if (code === 0) return "☀️ בהיר";
+  if (code <= 2) return "🌤️ מעונן חלקית";
+  if (code === 3) return "☁️ מעונן";
+  if (code === 45 || code === 48) return "🌫️ ערפל";
+  if (code >= 51 && code <= 57) return "🌦️ טפטוף";
+  if (code >= 61 && code <= 67) return "🌧️ גשם";
+  if (code >= 71 && code <= 77) return "❄️ שלג";
+  if (code >= 80 && code <= 82) return "🌦️ ממטרים";
+  if (code >= 85 && code <= 86) return "🌨️ שלג";
+  if (code >= 95) return "⛈️ סופת רעמים";
+  return "🌡️";
+}
+async function fetchWeather(lat, lon) {
+  const key = lat.toFixed(2) + "," + lon.toFixed(2);
+  const hit = weatherCache[key];
+  if (hit && Date.now() - hit.ts < 10 * 60000) return hit;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);
+    if (!r.ok) throw new Error("weather");
+    const j = await r.json();
+    const entry = {
+      ts: Date.now(),
+      tz: j.timezone || null,
+      text: `${weatherHe(j.current.weather_code)} ${Math.round(j.current.temperature_2m)}°`
+    };
+    weatherCache[key] = entry;
+    return entry;
+  } catch {
+    // מסמנים ניסיון כושל כדי לא להציף בקשות בכל רענון
+    weatherCache[key] = { ts: Date.now(), text: hit ? hit.text : null, tz: hit ? hit.tz : null };
+    return hit && hit.text ? hit : null;
+  }
+}
+function placeOf(row) {
+  const v = parsePick(row);
+  if (!v || typeof v !== "object" || v.off) return null;
+  if (typeof v.lat !== "number" || typeof v.lon !== "number") return null;
+  return v;
+}
+function localTimeHe(tz) {
+  try {
+    return new Intl.DateTimeFormat("he-IL", {
+      timeZone: tz || undefined, hour: "2-digit", minute: "2-digit"
+    }).format(new Date());
+  } catch {
+    return new Intl.DateTimeFormat("he-IL", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+  }
+}
+function placeBoxHtml(who, place) {
+  if (!place) {
+    return `<div class="place-box"><div class="who">${esc(who)}</div>
+      <div class="place-meta">עוד אין מיקום.<br>מפעילים שיתוף חי או מזינים עיר.</div></div>`;
+  }
+  const wKey = place.lat.toFixed(2) + "," + place.lon.toFixed(2);
+  const w = weatherCache[wKey];
+  const tz = place.tz || (w && w.tz);
+  const live = place.source === "live";
+  return `<div class="place-box"><div class="who">${esc(who)}${live ? " 📍 חי" : ""}</div>
+    <div class="place-name">${esc(place.name || (live ? "מיקום חי" : "עיר"))}</div>
+    <div>🕐 ${localTimeHe(tz)}${w && w.text ? " · " + esc(w.text) : ""}</div>
+    <div class="place-meta">${live ? agoHe(place.ts) : "עיר קבועה · " + agoHe(place.ts)}</div></div>`;
+}
+function renderDistance() {
+  const { mine, theirs } = pickRow("city", "home");
+  const myPlace = placeOf(mine);
+  const theirPlace = placeOf(theirs);
+  const p = partner();
+  const main = $("distance-main");
+  if (myPlace && theirPlace) {
+    const km = haversineKm(myPlace.lat, myPlace.lon, theirPlace.lat, theirPlace.lon);
+    const dist = km < 1 ? `${Math.max(0, Math.round(km * 1000))} מטר` :
+      `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("he-IL")} ק"מ`;
+    const dir = compassHe(bearingDeg(myPlace.lat, myPlace.lon, theirPlace.lat, theirPlace.lon));
+    const maps = `https://www.google.com/maps/search/?api=1&query=${theirPlace.lat},${theirPlace.lon}`;
+    main.innerHTML = `<div class="distance-big">${dist}</div>
+      <div class="distance-dir">🧭 ${esc(p ? p.name : "בן/בת הזוג")} בכיוון ${dir} ממך ·
+      <a href="${maps}" target="_blank" rel="noopener">פתיחה במפה</a></div>`;
+  } else {
+    main.innerHTML = `<div class="distance-dir">כשלשניכם יהיה מיקום, תראו כאן את המרחק ביניכם ❤️</div>`;
+  }
+  $("distance-people").innerHTML = `<div class="place-row">
+    ${placeBoxHtml(me.name + " (אני)", myPlace)}
+    ${placeBoxHtml(p ? p.name : "בן/בת הזוג", theirPlace)}
+  </div>`;
+  const toggle = $("live-loc-toggle");
+  if (document.activeElement !== toggle) toggle.checked = liveLocOn();
+  // מזג אוויר ברקע, ואז ציור מחדש רק אם הגיע משהו חדש
+  for (const place of [myPlace, theirPlace]) {
+    if (!place) continue;
+    const key = place.lat.toFixed(2) + "," + place.lon.toFixed(2);
+    const hit = weatherCache[key];
+    if (!hit || Date.now() - hit.ts >= 10 * 60000) {
+      fetchWeather(place.lat, place.lon).then((w) => { if (w && data) renderDistance(); });
+    }
+  }
+}
+function distanceMsg(msg) {
+  const el = $("distance-msg");
+  el.textContent = msg || "";
+  el.classList.toggle("hidden", !msg);
+}
+async function saveManualCity() {
+  const name = $("city-input").value.trim();
+  if (!name) return toast("כתבו שם עיר קודם 🙂");
+  $("btn-city-save").disabled = true;
+  distanceMsg("מחפשים את העיר...");
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=he&format=json`);
+    if (!r.ok) throw new Error("net");
+    const j = await r.json();
+    const hit = j.results && j.results[0];
+    if (!hit) {
+      distanceMsg(`לא מצאנו עיר בשם "${name}". בדקו את האיות ונסו שוב.`);
+      return;
+    }
+    if (liveLocOn()) await stopLiveLocation(false); // עיר ידנית מחליפה שיתוף חי
+    const place = {
+      name: hit.name + (hit.country ? ", " + hit.country : ""),
+      lat: hit.latitude, lon: hit.longitude,
+      tz: hit.timezone || null, source: "city", ts: Date.now()
+    };
+    if (await saveHomePick("city", "home", place)) {
+      localStorage.setItem("beyahad-manual-city", JSON.stringify(place));
+      $("city-input").value = "";
+      distanceMsg("");
+      toast("העיר נשמרה 🌍");
+      await refresh();
+    }
+  } catch {
+    distanceMsg("אין חיבור כרגע, לא הצלחנו לחפש את העיר. נסו שוב בעוד רגע.");
+  } finally {
+    $("btn-city-save").disabled = false;
+  }
+}
+
+/* מיקום חי: watchPosition, עדכון רק אחרי 100 מטר או 60 שניות */
+let liveWatchId = null;
+let liveLastPos = null;   // { lat, lon }
+let liveLastSent = null;  // { lat, lon, ts }
+let livePlaceName = null; // { name, lat, lon }
+let liveHeartbeat = null;
+function liveLocOn() {
+  return liveWatchId !== null || localStorage.getItem("beyahad-live-loc") === "1";
+}
+async function reverseName(lat, lon) {
+  if (livePlaceName && haversineKm(lat, lon, livePlaceName.lat, livePlaceName.lon) < 1) {
+    return livePlaceName.name;
+  }
+  try {
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=he`);
+    if (!r.ok) throw new Error("geo");
+    const j = await r.json();
+    const name = j.city || j.locality || j.principalSubdivision || "מיקום חי";
+    livePlaceName = { name, lat, lon };
+    return name;
+  } catch {
+    return livePlaceName ? livePlaceName.name : "מיקום חי";
+  }
+}
+async function sendLivePosition(lat, lon, force) {
+  const now = Date.now();
+  if (!force && liveLastSent) {
+    const movedM = haversineKm(lat, lon, liveLastSent.lat, liveLastSent.lon) * 1000;
+    if (movedM < 100 && now - liveLastSent.ts < 60000) return;
+  }
+  liveLastSent = { lat, lon, ts: now };
+  const name = await reverseName(lat, lon);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  await saveHomePick("city", "home", { name, lat, lon, tz, source: "live", ts: now });
+  if (data) await refresh();
+}
+function startLiveLocation(userInitiated) {
+  if (!("geolocation" in navigator)) {
+    distanceMsg("הדפדפן הזה לא תומך במיקום. אפשר להזין עיר ידנית למטה.");
+    localStorage.setItem("beyahad-live-loc", "0");
+    $("live-loc-toggle").checked = false;
+    return;
+  }
+  localStorage.setItem("beyahad-live-loc", "1");
+  if (liveWatchId !== null) return;
+  distanceMsg("מבקשים הרשאת מיקום מהטלפון...");
+  liveWatchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      distanceMsg("");
+      liveLastPos = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      sendLivePosition(liveLastPos.lat, liveLastPos.lon, false);
+    },
+    (err) => {
+      const denied = err && err.code === 1;
+      distanceMsg(denied
+        ? "הרשאת המיקום נדחתה. אפשר לאשר בהגדרות הדפדפן, או להזין עיר ידנית למטה."
+        : "לא הצלחנו לקבל מיקום כרגע. בדקו שהמיקום דלוק בטלפון ונסו שוב.");
+      stopLiveLocation(true, true); // גם מוחק מיקום מדויק ישן מהשרת
+      if (userInitiated) toast("שיתוף המיקום לא הופעל 📍");
+    },
+    { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 }
+  );
+  // פעימת לב: גם בלי תנועה, עדכון פעם בדקה כדי שיראו שהשיתוף חי
+  liveHeartbeat = setInterval(() => {
+    if (liveLastPos) sendLivePosition(liveLastPos.lat, liveLastPos.lon, false);
+  }, 60000);
+}
+async function stopLiveLocation(restoreManual, keepMsg) {
+  if (liveWatchId !== null) navigator.geolocation.clearWatch(liveWatchId);
+  liveWatchId = null;
+  liveLastPos = null;
+  liveLastSent = null;
+  if (liveHeartbeat) clearInterval(liveHeartbeat);
+  liveHeartbeat = null;
+  localStorage.setItem("beyahad-live-loc", "0");
+  $("live-loc-toggle").checked = false;
+  if (!keepMsg) distanceMsg("");
+  if (!me || !data) return;
+  // כיבוי מוחק את המיקום המדויק מהשרת; אם יש עיר ידנית שמורה, חוזרים אליה
+  let manual = null;
+  try { manual = JSON.parse(localStorage.getItem("beyahad-manual-city")); } catch { manual = null; }
+  if (restoreManual && manual && typeof manual.lat === "number") {
+    await saveHomePick("city", "home", { ...manual, source: "city", ts: Date.now() });
+  } else if (restoreManual) {
+    await saveHomePick("city", "home", { off: true, ts: Date.now() });
+  }
+  if (restoreManual) await refresh();
+}
+async function onLiveLocToggle() {
+  if ($("live-loc-toggle").checked) {
+    startLiveLocation(true);
+    toast("שיתוף מיקום חי הופעל 📍");
+  } else {
+    await stopLiveLocation(true);
+    toast("שיתוף המיקום כובה");
+  }
+}
+async function resumeLiveLocation() {
+  if (localStorage.getItem("beyahad-live-loc") !== "1") return;
+  // ממשיכים אוטומטית רק אם ההרשאה כבר ניתנה, בלי להקפיץ בקשה בפתיחה
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const st = await navigator.permissions.query({ name: "geolocation" });
+      if (st.state !== "granted") {
+        localStorage.setItem("beyahad-live-loc", "0");
+        if (data) renderDistance();
+        return;
+      }
+    }
+  } catch { /* ממשיכים לניסיון רגיל */ }
+  startLiveLocation(false);
 }
 
 /* ---------- נועז מאוד 🔥🔥 (רמה נועזת אחת, לזוג בוגר בהסכמה) ---------- */
@@ -1522,6 +1948,7 @@ async function enterApp() {
   $("diary-date").value = israelToday();
   await refresh();
   renderSpicy();
+  resumeLiveLocation();
 }
 
 function wireEvents() {
@@ -1536,6 +1963,12 @@ function wireEvents() {
     }
   };
   $("btn-daily-send").onclick = sendDaily;
+  $("btn-photo-day").onclick = () => $("photo-day-file").click();
+  $("photo-day-file").onchange = (e) => { onPhotoDayFile(e.target.files[0]); e.target.value = ""; };
+  $("btn-countdown-save").onclick = saveCountdown;
+  $("btn-countdown-clear").onclick = clearCountdown;
+  $("btn-city-save").onclick = saveManualCity;
+  $("live-loc-toggle").onchange = onLiveLocToggle;
   $("btn-heart").onclick = sendHeart;
   $("start-date").onchange = setStartDate;
   $("btn-note-send").onclick = sendNote;
@@ -1590,6 +2023,7 @@ async function init() {
         $("diary-date").value = israelToday();
         renderAll();
         renderSpicy();
+        resumeLiveLocation();
       } else {
         me = null;
         localStorage.removeItem("beyahad-identity");
@@ -1602,6 +2036,12 @@ async function init() {
   } else {
     showScreen("screen-auth");
   }
+  setInterval(() => {
+    if (me && data && !$("screen-main").classList.contains("hidden")) {
+      renderCountdown();
+      renderDistance();
+    }
+  }, 30000);
   // סנכרון: רענון כל 5 שניות כשהאפליקציה פתוחה ומחוברת
   setInterval(() => {
     if (me && !$("screen-main").classList.contains("hidden")) {

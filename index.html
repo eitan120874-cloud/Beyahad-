@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
@@ -95,6 +95,42 @@
         </div>
         <div id="daily-status" class="hidden"></div>
         <div id="daily-reveal" class="hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>תמונת היום של שנינו 📸</h2>
+        <p class="muted">שני מקומות, אותו יום. כל אחד מעלה תמונה מהיום שלו, והתמונות נחשפות רק כששניכם העליתם.</p>
+        <div id="photo-day-area"></div>
+        <input id="photo-day-file" type="file" accept="image/*" class="hidden">
+        <button id="btn-photo-day" class="btn btn-primary">העלאת התמונה שלי 📷</button>
+      </div>
+
+      <div class="card countdown-card">
+        <h2>ספירה לאחור ⏳</h2>
+        <div id="countdown-display"></div>
+        <input id="countdown-title" type="text" placeholder="למה סופרים? חופשה, יום הולדת, שחרור..." maxlength="60">
+        <input id="countdown-date" type="date">
+        <button id="btn-countdown-save" class="btn btn-secondary">שמירת האירוע</button>
+        <button id="btn-countdown-clear" class="btn btn-ghost hidden" style="width:100%">מחיקת האירוע</button>
+      </div>
+
+      <div class="card">
+        <h2>המרחק בינינו 🌍</h2>
+        <div id="distance-main"></div>
+        <div id="distance-people"></div>
+        <div class="live-loc-row">
+          <div>
+            <div class="live-loc-title">שיתוף מיקום חי 📍</div>
+            <p class="muted" style="margin:4px 0 0">המיקום מתעדכן רק כשהאתר פתוח בטלפון. כיבוי עוצר את השיתוף ומוחק את המיקום המדויק.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="live-loc-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <p id="distance-msg" class="muted hidden"></p>
+        <input id="city-input" type="text" placeholder="או עיר קבועה, לדוגמה: באר יעקב" maxlength="60">
+        <button id="btn-city-save" class="btn btn-secondary">שמירת העיר שלי</button>
       </div>
 
       <div class="card">
@@ -221,7 +257,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
