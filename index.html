@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 
@@ -109,20 +109,6 @@
         <p id="heart-status" class="muted"></p>
       </div>
 
-      <div id="spicy-daily-card" class="card hidden">
-        <div class="card-head">
-          <h2>השאלה הנועזת של היום 🔥</h2>
-          <span class="streak">18+</span>
-        </div>
-        <p id="spicy-daily-question" class="daily-question"></p>
-        <div id="spicy-daily-form">
-          <textarea id="spicy-daily-answer" rows="3" maxlength="500" placeholder="התשובה שלך... תיחשף רק כששניכם תענו"></textarea>
-          <button id="btn-spicy-daily-send" class="btn btn-primary">שליחת התשובה</button>
-        </div>
-        <div id="spicy-daily-status" class="hidden"></div>
-        <div id="spicy-daily-reveal" class="hidden"></div>
-      </div>
-
       <div id="hot-daily-card" class="card hidden">
         <div class="card-head">
           <h2>השאלה החמה של היום 🔥🔥</h2>
@@ -135,24 +121,14 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>חבילת נועז 🔥</h2>
+          <h2>נועז מאוד 🔥🔥</h2>
           <label class="switch">
             <input type="checkbox" id="spicy-toggle">
             <span class="slider"></span>
           </label>
         </div>
-        <p id="spicy-status" class="muted">כבוי. תוכן אינטימי לזוג בוגר, רק בהסכמה של שניכם.</p>
+        <p id="spicy-status" class="muted">כבוי. תוכן מיני ישיר לזוג בוגר, רק בהסכמה של שניכם.</p>
         <button id="btn-spicy-confirm" class="btn btn-secondary hidden">אישור גיל 18+ ופתיחת התוכן</button>
-        <div id="extra-hot-row" class="hidden" style="margin-top:16px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
-          <div class="card-head">
-            <h2>נועז מאוד 🔥🔥</h2>
-            <label class="switch">
-              <input type="checkbox" id="extra-hot-toggle">
-              <span class="slider"></span>
-            </label>
-          </div>
-          <p id="extra-hot-status" class="muted">כבוי. רמת חום שנייה: שאלות ומשחקים חמים יותר, רק למי שבוחר/ת.</p>
-        </div>
       </div>
     </div>
 
@@ -163,14 +139,11 @@
         <button class="game-tile" data-game="knowme">🔍<span>כמה אתה מכיר אותי</span></button>
         <button class="game-tile" data-game="never">🙊<span>אף פעם לא</span></button>
         <button class="game-tile" data-game="truthdare">🎲<span>אמת או חובה</span></button>
-        <button class="game-tile hidden" data-game="thisorthat_spicy">🔥<span>זה או זה נועז</span></button>
-        <button class="game-tile hidden" data-game="knowme_spicy">🔥<span>מכיר אותי אינטימי</span></button>
-        <button class="game-tile hidden" data-game="truthdare_spicy">🔥<span>אמת או חובה נועז</span></button>
         <button class="game-tile hidden" data-game="thisorthat_hot">🔥🔥<span>זה או זה נועז מאוד</span></button>
         <button class="game-tile hidden" data-game="knowme_hot">🔥🔥<span>מכיר אותי לוהט</span></button>
         <button class="game-tile hidden" data-game="truthdare_hot">🔥🔥<span>אמת או חובה לוהט</span></button>
       </div>
-      <p id="spicy-games-locked" class="muted" style="text-align:center">🔒 משחקי הנועז 18+ נפתחים מהמתג במסך הבית, אחרי אישור גיל.</p>
+      <p id="spicy-games-locked" class="muted" style="text-align:center">🔒 משחקי נועז מאוד 🔥🔥 נפתחים מהמתג במסך הבית, אחרי אישור גיל.</p>
       <div id="game-area"></div>
     </div>
 
@@ -217,17 +190,17 @@
     </nav>
   </main>
 
-  <!-- אישור גיל לחבילת נועז -->
+  <!-- אישור גיל לנועז מאוד -->
   <div id="age-modal" class="modal-overlay hidden">
     <div class="modal-card">
-      <div class="hero-heart" style="width:72px;height:72px;font-size:36px">🔥</div>
-      <h2>חבילת נועז — למבוגרים בלבד</h2>
-      <p class="muted">החבילה כוללת שאלות ומשחקים אינטימיים לזוג בוגר, בהסכמה מלאה של שני בני הזוג. התוכן מרומז ומשחקי, ומיועד לבני 18 ומעלה בלבד.</p>
+      <div class="hero-heart" style="width:72px;height:72px;font-size:36px">🔥🔥</div>
+      <h2>נועז מאוד — למבוגרים בלבד</h2>
+      <p class="muted">החבילה כוללת שאלות ומשחקים מיניים ישירים לזוג בוגר, בהסכמה מלאה של שני בני הזוג, ומיועדת לבני 18 ומעלה בלבד. תמיד אפשר לדלג על קלף.</p>
       <label class="age-check-row">
         <input type="checkbox" id="age-check">
         <span>אני מאשר/ת שאני בן/בת 18 ומעלה, ושהתוכן מקובל עליי ועל בן/בת הזוג שלי</span>
       </label>
-      <button id="btn-age-confirm" class="btn btn-primary" disabled>אישור והפעלת החבילה</button>
+      <button id="btn-age-confirm" class="btn btn-primary" disabled>אישור והפעלת נועז מאוד</button>
       <button id="btn-age-cancel" class="btn btn-ghost" style="width:100%">ביטול</button>
     </div>
   </div>
@@ -237,7 +210,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
