@@ -10,11 +10,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ביחד"><text y='.9em' font-size='90'>❤️</text></svg>">
+<meta name="apple-mobile-web-app-title" content="ביחד">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 
@@ -30,6 +30,18 @@
     <div class="card">
       <h2>חסרות הגדרות Supabase</h2>
       <p>פתחו את הקובץ <code>config.js</code> ומלאו בו את כתובת הפרויקט ואת ה-anon key מ-Supabase. הוראות מלאות צעד-צעד נמצאות בקובץ <code>README.md</code>.</p>
+    </div>
+  </section>
+
+  <!-- מסך חיבור -->
+  <section id="screen-loading" class="screen hidden">
+    <div class="hero">
+      <div class="hero-heart">❤️</div>
+      <h1>ביחד</h1>
+      <p class="hero-sub" id="loading-msg">מתחבר לזוג שלכם...</p>
+    </div>
+    <div class="card">
+      <button id="btn-retry-connect" class="btn btn-primary hidden">נסו שוב</button>
     </div>
   </section>
 
@@ -57,6 +69,14 @@
       <p class="muted">קיבלתם קוד צימוד? הזינו אותו כאן.</p>
       <input id="auth-code" type="text" placeholder="לדוגמה: AB3K9Q" maxlength="8" autocomplete="off" autocapitalize="characters">
       <button id="btn-join" class="btn btn-secondary">הצטרפות עם הקוד</button>
+    </div>
+
+    <div class="card">
+      <h2>כבר יש לנו זוג? חזרה עם קוד</h2>
+      <p class="muted">התחברתם בעבר והאתר לא זוכר אתכם? כתבו את השם המדויק שנרשמתם איתו ואת קוד הצימוד, ותחזרו ישר לזוג שלכם.</p>
+      <input id="recover-name" type="text" placeholder="השם שנרשמתם איתו" maxlength="30" autocomplete="name">
+      <input id="recover-code" type="text" placeholder="קוד הצימוד, לדוגמה: AB3K9Q" maxlength="8" autocomplete="off" autocapitalize="characters">
+      <button id="btn-recover" class="btn btn-secondary">חזרה לזוג שלנו</button>
     </div>
 
     <p id="auth-error" class="error hidden"></p>
@@ -261,7 +281,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

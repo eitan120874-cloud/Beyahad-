@@ -190,12 +190,55 @@ function randomToken() {
     .map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/* זהות נשמרת בשני מקומות: localStorage + עוגייה לשנה.
+   iOS עלול לנקות localStorage (או להפריד בין ספארי לאייקון מסך הבית),
+   אז העוגייה היא גיבוי, וכל טעינה מתקנת את המקום החסר. */
+const IDENTITY_KEY = "beyahad-identity";
+function validIdentity(v) {
+  return !!(v && typeof v === "object" && v.memberId && v.coupleId);
+}
+function writeIdentityCookie(value) {
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = IDENTITY_KEY + "=" + encodeURIComponent(value) +
+    "; Max-Age=31536000; Path=/; SameSite=Lax" + secure;
+}
+function readIdentityCookie() {
+  const prefix = IDENTITY_KEY + "=";
+  for (const part of document.cookie.split(";")) {
+    const c = part.trim();
+    if (c.startsWith(prefix)) {
+      try { return JSON.parse(decodeURIComponent(c.slice(prefix.length))); }
+      catch { return null; }
+    }
+  }
+  return null;
+}
 function saveIdentity() {
-  localStorage.setItem("beyahad-identity", JSON.stringify(me));
+  if (!validIdentity(me)) return;
+  me.savedAt = Date.now();
+  const value = JSON.stringify(me);
+  try { localStorage.setItem(IDENTITY_KEY, value); } catch (e) { console.warn("localStorage save failed", e); }
+  try { writeIdentityCookie(value); } catch (e) { console.warn("cookie save failed", e); }
 }
 function loadIdentity() {
-  try { return JSON.parse(localStorage.getItem("beyahad-identity")); }
-  catch { return null; }
+  let fromStorage = null;
+  try { fromStorage = JSON.parse(localStorage.getItem(IDENTITY_KEY)); } catch { fromStorage = null; }
+  const fromCookie = readIdentityCookie();
+  const candidates = [fromStorage, fromCookie].filter(validIdentity);
+  if (!candidates.length) return null;
+  // אם שני המקומות קיימים אבל שונים, החדש יותר מנצח
+  candidates.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  const chosen = candidates[0];
+  // תיקון עצמי: כותבים את הזהות לשני המקומות ומחדשים את תוקף העוגייה
+  me = chosen;
+  saveIdentity();
+  return chosen;
+}
+function clearIdentity() {
+  // נקרא רק כשהשרת מאשר שהחבר באמת לא קיים, אף פעם לא בגלל כשל רשת
+  try { localStorage.removeItem(IDENTITY_KEY); } catch {}
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = IDENTITY_KEY + "=; Max-Age=0; Path=/; SameSite=Lax" + secure;
 }
 
 function partner() {
@@ -257,7 +300,16 @@ async function joinCouple() {
     const { data: members, error: mErr } = await sb.from("members")
       .select().eq("couple_id", couple.id);
     if (mErr) throw mErr;
-    if (members.length >= 2) return authError("הזוג הזה כבר מלא (שני בני זוג מחוברים).");
+    const existing = members.find((m) => m.name.trim().toLowerCase() === name.toLowerCase());
+    if (existing) {
+      // אותו שם כבר בזוג: זה אנחנו, חוזרים לזהות הקיימת במקום להיתקע על "מלא"
+      me = { memberId: existing.id, coupleId: couple.id, code: couple.code, name: existing.name, token: existing.token };
+      saveIdentity();
+      await enterApp();
+      toast("ברוכים השבים ❤️");
+      return;
+    }
+    if (members.length >= 2) return authError("הזוג הזה כבר מלא (שני בני זוג מחוברים), ואין בו חבר בשם הזה. אם כבר הייתם בזוג, השתמשו ב\"חזרה עם קוד\" עם השם המדויק שנרשמתם איתו.");
     const token = randomToken();
     const { data: member, error: iErr } = await sb.from("members")
       .insert({ couple_id: couple.id, name, token }).select().single();
@@ -270,6 +322,40 @@ async function joinCouple() {
     authError("משהו השתבש: " + (e.message || e));
   } finally {
     $("btn-join").disabled = false;
+  }
+}
+
+/* חזרה לזוג קיים: שם + קוד צימוד משחזרים את הזהות מהשרת,
+   בלי ליצור חבר חדש ובלי להיתקע על "הזוג מלא". */
+async function recoverCouple() {
+  const name = $("recover-name").value.trim();
+  const code = $("recover-code").value.trim().toUpperCase();
+  if (!name) return authError("כתבו את השם המדויק שנרשמתם איתו לזוג.");
+  if (!code) return authError("הזינו את קוד הצימוד של הזוג שלכם.");
+  $("btn-recover").disabled = true;
+  try {
+    const { data: couple, error } = await sb.from("couples")
+      .select().eq("code", code).maybeSingle();
+    if (error) throw error;
+    if (!couple) return authError("לא נמצא זוג עם הקוד הזה. בדקו את הקוד ונסו שוב.");
+    const { data: members, error: mErr } = await sb.from("members")
+      .select().eq("couple_id", couple.id);
+    if (mErr) throw mErr;
+    const existing = members.find((m) => m.name.trim().toLowerCase() === name.toLowerCase());
+    if (!existing) {
+      if (members.length >= 2) {
+        return authError("בזוג הזה אין חבר בשם \"" + name + "\", והוא כבר מלא. נסו את השם המדויק שנרשמתם איתו.");
+      }
+      return authError("בזוג הזה עוד אין חבר בשם \"" + name + "\". אם זו הפעם הראשונה, הצטרפו מהכרטיס \"הצטרפות לזוג\" למעלה.");
+    }
+    me = { memberId: existing.id, coupleId: couple.id, code: couple.code, name: existing.name, token: existing.token };
+    saveIdentity();
+    await enterApp();
+    toast("ברוכים השבים ❤️");
+  } catch (e) {
+    authError("משהו השתבש: " + (e.message || e));
+  } finally {
+    $("btn-recover").disabled = false;
   }
 }
 
@@ -1938,12 +2024,13 @@ async function onSpicyToggle() {
 
 /* ---------- אתחול וחיווט ---------- */
 function showScreen(id) {
-  for (const s of ["screen-setup", "screen-auth", "screen-main"]) {
+  for (const s of ["screen-setup", "screen-loading", "screen-auth", "screen-main"]) {
     $(s).classList.toggle("hidden", s !== id);
   }
 }
 
 async function enterApp() {
+  saveIdentity(); // מחדש עוגייה + localStorage בכל כניסה מוצלחת
   showScreen("screen-main");
   $("diary-date").value = israelToday();
   await refresh();
@@ -1954,6 +2041,8 @@ async function enterApp() {
 function wireEvents() {
   $("btn-create").onclick = createCouple;
   $("btn-join").onclick = joinCouple;
+  $("btn-recover").onclick = recoverCouple;
+  $("btn-retry-connect").onclick = () => connectWithSavedIdentity();
   $("btn-copy-code").onclick = async () => {
     try {
       await navigator.clipboard.writeText(me.code);
@@ -2007,6 +2096,56 @@ function wireEvents() {
   });
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* חיבור עם זהות שמורה: מנסים שוב בכשל רשת/שרת ומציגים "מתחבר...",
+   ולא זורקים למסך כניסה ולא מוחקים זהות. מחיקה רק אם השרת
+   מאשר במפורש שהחבר לא קיים יותר. */
+async function connectWithSavedIdentity() {
+  showScreen("screen-loading");
+  $("btn-retry-connect").classList.add("hidden");
+  const delays = [0, 1500, 3000, 6000, 10000];
+  for (let attempt = 0; attempt < delays.length; attempt++) {
+    if (delays[attempt]) await sleep(delays[attempt]);
+    $("loading-msg").textContent = attempt === 0
+      ? "מתחבר לזוג שלכם..."
+      : "מתחבר לזוג שלכם... ניסיון " + (attempt + 1) + " מתוך " + delays.length;
+    try {
+      const { data: member, error } = await sb.from("members")
+        .select().eq("id", me.memberId).maybeSingle();
+      if (error) throw error;
+      if (!member || member.couple_id !== me.coupleId) {
+        // השרת אישר: החבר לא קיים (או לא בזוג הזה). רק עכשיו מוחקים.
+        me = null;
+        clearIdentity();
+        showScreen("screen-auth");
+        return;
+      }
+      // הזהות תקפה, מרעננים שם/קוד מהשרת אם חסר
+      me.name = member.name;
+      me.token = member.token;
+      if (!me.code) {
+        const { data: couple } = await sb.from("couples")
+          .select().eq("id", me.coupleId).maybeSingle();
+        if (couple) me.code = couple.code;
+      }
+      saveIdentity();
+      await fetchData();
+      showScreen("screen-main");
+      $("diary-date").value = israelToday();
+      renderAll();
+      renderSpicy();
+      resumeLiveLocation();
+      return;
+    } catch (e) {
+      console.warn("connect attempt " + (attempt + 1) + " failed", e);
+      // כשל רשת/שרת: לא מוחקים זהות, מנסים שוב
+    }
+  }
+  $("loading-msg").textContent = "אין חיבור כרגע. הזהות שלכם שמורה, נסו שוב בעוד רגע.";
+  $("btn-retry-connect").classList.remove("hidden");
+}
+
 async function init() {
   wireEvents();
   setupDrawing();
@@ -2015,25 +2154,10 @@ async function init() {
     return;
   }
   me = loadIdentity();
-  if (me && me.memberId && me.coupleId) {
-    try {
-      await fetchData();
-      if (myMember()) {
-        showScreen("screen-main");
-        $("diary-date").value = israelToday();
-        renderAll();
-        renderSpicy();
-        resumeLiveLocation();
-      } else {
-        me = null;
-        localStorage.removeItem("beyahad-identity");
-        showScreen("screen-auth");
-      }
-    } catch (e) {
-      console.warn("identity check failed", e);
-      showScreen("screen-auth");
-    }
+  if (validIdentity(me)) {
+    connectWithSavedIdentity();
   } else {
+    me = null;
     showScreen("screen-auth");
   }
   setInterval(() => {
